@@ -18,7 +18,18 @@ AUTH_FRAGMENT=/etc/nginx/basic-auth.conf
 if [ -n "${AURUM_BASIC_AUTH_USER:-}" ] && [ -n "${AURUM_BASIC_AUTH_PASSWORD:-}" ]; then
   HASH="$(openssl passwd -apr1 "$AURUM_BASIC_AUTH_PASSWORD")"
   echo "${AURUM_BASIC_AUTH_USER}:${HASH}" > /etc/nginx/.htpasswd
+  # The first block answers a request with NO Authorization header at all with
+  # a plain 401 that carries no WWW-Authenticate challenge: that header is
+  # exactly what makes some browsers pop their own native login dialog over
+  # the app, even though Aurum has its own login screen (the app itself always
+  # sends an Authorization header, see frontend/src/lib/auth.ts). It runs in
+  # nginx's rewrite phase, before auth_basic, so auth_basic never gets the
+  # chance to add the challenge. Requests that do carry a (wrong) header still
+  # go through auth_basic as before - the real gate is unchanged.
   cat > "$AUTH_FRAGMENT" <<EOF
+if (\$http_authorization = "") {
+    return 401;
+}
 auth_basic "Aurum";
 auth_basic_user_file /etc/nginx/.htpasswd;
 EOF
