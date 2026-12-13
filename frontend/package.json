@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.5",
+    "@tanstack/react-query": "^5.108.7",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.88.0",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
@@ -29,7 +29,7 @@
     "jsdom": "^31.2.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
