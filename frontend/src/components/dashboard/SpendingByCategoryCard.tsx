@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SquareDivide } from "lucide-react";
+import { SquareDivide, PieChart as PieChartIcon } from "lucide-react";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { CategoryBreakdownModal } from "@/components/categories/CategoryBreakdownModal";
@@ -10,6 +10,7 @@ import { translateCategoryName } from "@/lib/categoryLabels";
 import type { CategoryBreakdownItem } from "@/types";
 import type { QueryDisplayState } from "@/lib/queryDisplayState";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface SpendingByCategoryCardProps {
   items?: CategoryBreakdownItem[];
@@ -64,7 +65,7 @@ export function SpendingByCategoryCard({ items = [], currency, state }: Spending
         ) : state === "unavailable" ? (
           <p className="py-10 text-center text-sm text-danger" role="alert">{t("dashboard.dataUnavailable")}</p>
         ) : !hasData ? (
-          <p className="py-10 text-center text-sm text-text-muted">{t("dashboard.noExpensesThisMonth")}</p>
+          <EmptyState icon={PieChartIcon} message={t("dashboard.noExpensesThisMonth")} />
         ) : (
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
             <div className="h-56 w-56 shrink-0 sm:h-64 sm:w-64">

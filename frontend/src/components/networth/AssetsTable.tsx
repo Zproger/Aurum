@@ -1,8 +1,9 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, TrendingUp } from "lucide-react";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatCurrency, formatTransactionDate, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { Asset, CapitalRole } from "@/types";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 const CLASS_ICONS: Record<Asset["asset_class"], string> = {
   investments: "trending-up",
@@ -20,16 +21,18 @@ const ROLE_COLORS: Record<CapitalRole, string> = {
 };
 
 interface AssetsTableProps {
+  /** Starts creating the first item from the empty state. */
+  onAdd?: () => void;
   items: Asset[];
   onEdit: (asset: Asset) => void;
   onDelete: (asset: Asset) => void;
 }
 
-export function AssetsTable({ items, onEdit, onDelete }: AssetsTableProps) {
+export function AssetsTable({ items, onEdit, onDelete, onAdd }: AssetsTableProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("netWorth.assetsTable.empty")}</p>;
+    return <EmptyState icon={TrendingUp} message={t("netWorth.assetsTable.empty")} onAdd={onAdd} />;
   }
 
   return (

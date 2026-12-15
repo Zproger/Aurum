@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CalendarCheck, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeftRight, CalendarCheck, Pencil, Trash2, Repeat } from "lucide-react";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatExactCurrency, getIntlLocale } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
@@ -6,8 +6,11 @@ import { translateCategoryName } from "@/lib/categoryLabels";
 import type { RecurringTransaction } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface RecurringListProps {
+  /** Starts creating the first item from the empty state. */
+  onAdd?: () => void;
   items: RecurringTransaction[];
   onPost: (item: RecurringTransaction) => void;
   onEdit: (item: RecurringTransaction) => void;
@@ -21,11 +24,11 @@ function formatDueDate(isoDate: string): string {
   );
 }
 
-export function RecurringList({ items, onPost, onEdit, onDelete, isPosting }: RecurringListProps) {
+export function RecurringList({ items, onPost, onEdit, onDelete, isPosting, onAdd }: RecurringListProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("recurring.empty")}</p>;
+    return <EmptyState icon={Repeat} message={t("recurring.empty")} onAdd={onAdd} />;
   }
 
   return (

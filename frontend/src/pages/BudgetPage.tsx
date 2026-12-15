@@ -89,7 +89,7 @@ export function BudgetPage() {
             <p className="py-10 text-center text-sm text-text-muted">{t("common.loading")}</p>
           ) : displayState === "unavailable" ? null : (
             <>
-              <BudgetList
+              <BudgetList onAdd={openCreateModal}
                 items={status?.items ?? []}
                 currency={status?.reporting_currency ?? currency}
                 onEdit={openEditModal}

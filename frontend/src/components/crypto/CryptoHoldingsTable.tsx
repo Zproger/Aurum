@@ -1,10 +1,11 @@
-import { Bitcoin, Plus, Trash2 } from "lucide-react";
+import { Bitcoin, Plus, Trash2, Coins } from "lucide-react";
 import { NetworkPicker } from "@/components/crypto/NetworkPicker";
 import { RiskLevelPicker } from "@/components/crypto/RiskLevelPicker";
 import { formatCryptoAmount, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoPortfolio, RiskLevel } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface CryptoHoldingsTableProps {
   items: CryptoHolding[];
@@ -45,7 +46,7 @@ export function CryptoHoldingsTable({
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("crypto.empty")}</p>;
+    return <EmptyState icon={Coins} message={t("crypto.empty")} />;
   }
 
   // Every network already typed anywhere in this table, for NetworkPicker's

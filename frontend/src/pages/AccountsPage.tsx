@@ -75,7 +75,7 @@ export function AccountsPage() {
           {displayState === "loading" ? (
             <p className="py-10 text-center text-sm text-text-muted">{t("common.loading")}</p>
           ) : displayState === "unavailable" ? null : (
-            <AccountList
+            <AccountList onAdd={openCreateModal}
               items={accounts ?? []}
               onEdit={openEditModal}
               onToggleArchived={handleToggleArchived}

@@ -162,7 +162,7 @@ export function NetWorthPage() {
           ) : assetsState === "unavailable" ? (
             <QueryStateNotice state="unavailable" unavailableText={t("netWorth.assetsUnavailable")} staleText="" />
           ) : (
-            <AssetsTable items={assets ?? []} onEdit={openEditModal} onDelete={handleDelete} />
+            <AssetsTable onAdd={openCreateModal} items={assets ?? []} onEdit={openEditModal} onDelete={handleDelete} />
           )}
         </CardContent>
       </Card>

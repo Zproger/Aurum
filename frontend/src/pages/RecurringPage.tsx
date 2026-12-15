@@ -63,7 +63,7 @@ export function RecurringPage() {
           {displayState === "loading" ? (
             <p className="py-10 text-center text-sm text-text-muted">{t("common.loading")}</p>
           ) : displayState === "unavailable" ? null : (
-            <RecurringList
+            <RecurringList onAdd={openCreateModal}
               items={items ?? []}
               onPost={handlePost}
               onEdit={openEditModal}

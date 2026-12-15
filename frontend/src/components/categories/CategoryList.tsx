@@ -1,10 +1,11 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Tags } from "lucide-react";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import { getCategoryIcon } from "@/lib/icons";
 import { useTranslation } from "@/lib/i18n";
 import type { Category } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface CategoryListProps {
   items: Category[];
@@ -62,7 +63,7 @@ export function CategoryList({ items, onEdit, onDelete }: CategoryListProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-6 text-center text-sm text-text-muted">{t("category.empty")}</p>;
+    return <EmptyState icon={Tags} message={t("category.empty")} />;
   }
 
   // `items` arrives pre-sorted (alphabetically, by CategoriesPage) — walk

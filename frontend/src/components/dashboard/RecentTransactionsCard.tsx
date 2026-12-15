@@ -8,6 +8,8 @@ import { useTransactions } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ArrowLeftRight } from "lucide-react";
 
 interface RecentTransactionsCardProps {
   year: number;
@@ -39,7 +41,7 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
         ) : state === "unavailable" ? (
           <p className="py-10 text-center text-sm text-danger" role="alert">{t("dashboard.dataUnavailable")}</p>
         ) : !data?.items.length ? (
-          <p className="py-10 text-center text-sm text-text-muted">{t("dashboard.noTransactionsYet")}</p>
+          <EmptyState icon={ArrowLeftRight} message={t("dashboard.noTransactionsYet")} />
         ) : (
           <>
           {state === "stale" && <p className="mb-3 text-xs text-warning" role="status">{t("dashboard.staleList")}</p>}

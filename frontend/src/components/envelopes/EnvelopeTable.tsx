@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Pencil } from "lucide-react";
+import { ArrowLeftRight, Pencil, WalletCards } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatCurrency, formatSignedCurrency } from "@/lib/format";
 import { getCategoryIcon } from "@/lib/icons";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Category, EnvelopeItem } from "@/types";
 import { envelopeProgressPercent } from "./envelopeFormLogic";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface EnvelopeTableProps {
   items: EnvelopeItem[];
@@ -89,7 +90,7 @@ export function EnvelopeTable({ items, categories = [], isClosed, currency: mont
   const { t, currency: settingsCurrency } = useTranslation();
   const currency = monthCurrency ?? settingsCurrency;
   if (items.length === 0) {
-    return <p className="py-8 text-center text-sm text-text-muted">{t("envelope.empty")}</p>;
+    return <EmptyState icon={WalletCards} message={t("envelope.empty")} />;
   }
 
   const orderedItems = categories.length > 0

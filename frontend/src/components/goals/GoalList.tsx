@@ -2,8 +2,11 @@ import { Flag, PiggyBank, Pencil, Trash2 } from "lucide-react";
 import { formatCurrency, getIntlLocale, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { Goal } from "@/types";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface GoalListProps {
+  /** Starts creating the first item from the empty state. */
+  onAdd?: () => void;
   items: Goal[];
   onContribute: (goal: Goal) => void;
   onEdit: (goal: Goal) => void;
@@ -16,11 +19,11 @@ function formatTargetDate(isoDate: string): string {
   );
 }
 
-export function GoalList({ items, onContribute, onEdit, onDelete }: GoalListProps) {
+export function GoalList({ items, onContribute, onEdit, onDelete, onAdd }: GoalListProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("goal.empty")}</p>;
+    return <EmptyState icon={Flag} message={t("goal.empty")} onAdd={onAdd} />;
   }
 
   return (

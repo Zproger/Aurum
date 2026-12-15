@@ -66,7 +66,7 @@ export function GoalsPage() {
           {displayState === "loading" ? (
             <p className="py-10 text-center text-sm text-text-muted">{t("common.loading")}</p>
           ) : displayState === "unavailable" ? null : (
-            <GoalList
+            <GoalList onAdd={openCreateModal}
               items={goals ?? []}
               onContribute={openContributionModal}
               onEdit={openEditModal}

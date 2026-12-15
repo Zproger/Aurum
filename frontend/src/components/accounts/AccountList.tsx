@@ -1,9 +1,12 @@
-import { Archive, ArchiveRestore, Banknote, CreditCard, Package, Pencil, PiggyBank, TrendingUp, Trash2, Wallet, type LucideIcon } from "lucide-react";
+import { Archive, ArchiveRestore, Banknote, CreditCard, Package, Pencil, PiggyBank, TrendingUp, Trash2, Wallet, type LucideIcon, Layers } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { AccountType, AccountWithBalance } from "@/types";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface AccountListProps {
+  /** Starts creating the first item from the empty state. */
+  onAdd?: () => void;
   items: AccountWithBalance[];
   onEdit: (account: AccountWithBalance) => void;
   onToggleArchived: (account: AccountWithBalance) => void;
@@ -20,11 +23,11 @@ const TYPE_ICONS: Record<AccountType, LucideIcon> = {
   other: Package,
 };
 
-export function AccountList({ items, onEdit, onToggleArchived, onDelete }: AccountListProps) {
+export function AccountList({ items, onEdit, onToggleArchived, onDelete, onAdd }: AccountListProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("account.empty")}</p>;
+    return <EmptyState icon={Layers} message={t("account.empty")} onAdd={onAdd} />;
   }
 
   return (

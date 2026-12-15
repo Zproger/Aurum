@@ -1,12 +1,15 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Target } from "lucide-react";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatCurrency, formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { BudgetStatus } from "@/types";
 import { categoryColor, tintBackground } from "@/lib/categoryColor";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 interface BudgetListProps {
+  /** Starts creating the first item from the empty state. */
+  onAdd?: () => void;
   items: BudgetStatus[];
   /** BudgetStatusResponse.reporting_currency — limits and spend are both in it. */
   currency: string;
@@ -14,11 +17,11 @@ interface BudgetListProps {
   onDelete: (item: BudgetStatus) => void;
 }
 
-export function BudgetList({ items, currency, onEdit, onDelete }: BudgetListProps) {
+export function BudgetList({ items, currency, onEdit, onDelete, onAdd }: BudgetListProps) {
   const { t } = useTranslation();
 
   if (items.length === 0) {
-    return <p className="py-10 text-center text-sm text-text-muted">{t("budget.empty")}</p>;
+    return <EmptyState icon={Target} message={t("budget.empty")} onAdd={onAdd} />;
   }
 
   return (
