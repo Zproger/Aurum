@@ -2093,6 +2093,13 @@ function readInitialLanguage(): Language {
 }
 
 let currentLanguage: Language = readInitialLanguage();
+
+// Screen readers pick pronunciation, and browsers hyphenation and
+// translation offers, from <html lang>; it must follow the in-app choice.
+function applyDocumentLanguage(language: Language): void {
+  if (typeof document !== "undefined") document.documentElement.lang = language;
+}
+applyDocumentLanguage(currentLanguage);
 // The primary display currency (ISO 4217 code, e.g. "USD"/"UAH"/"EUR"). Unlike
 // language this isn't client-only — it's persisted server-side (GET/PATCH
 // /api/settings) since it also drives what new accounts/assets are created
@@ -2109,6 +2116,7 @@ export function setLanguage(language: Language): void {
   if (language === currentLanguage) return;
   currentLanguage = language;
   localStorage.setItem(STORAGE_KEY, language);
+  applyDocumentLanguage(language);
   listeners.forEach((listener) => listener());
 }
 

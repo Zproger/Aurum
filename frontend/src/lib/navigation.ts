@@ -54,6 +54,16 @@ export const NAV_ITEMS: NavItem[] = [
   { labelKey: "nav.admin", to: "/admin", icon: ShieldCheck, adminOnly: true },
 ];
 
+/** The section a path belongs to ("/transactions/import" → Transactions). */
+export function activeNavItem(pathname: string): NavItem | undefined {
+  return NAV_ITEMS.find((item) => (item.to === "/" ? pathname === "/" : pathname === item.to || pathname.startsWith(`${item.to}/`)));
+}
+
+/** Browser tab / history title for a section: "Транзакции — Aurum". */
+export function documentTitle(sectionLabel: string | null): string {
+  return sectionLabel ? `${sectionLabel} — Aurum` : "Aurum";
+}
+
 /** Navigation entries the current identity may see. */
 export function visibleNavItems(isAdmin: boolean): NavItem[] {
   return NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);

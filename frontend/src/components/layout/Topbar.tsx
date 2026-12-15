@@ -1,6 +1,7 @@
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { activeNavItem, documentTitle } from "@/lib/navigation";
 import { useTranslation } from "@/lib/i18n";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
@@ -13,7 +14,14 @@ export function Topbar({ mobileNavOpen, onOpenMobileNav }: TopbarProps) {
   const location = useLocation();
   const { t } = useTranslation();
   const workspace = useWorkspace();
-  const activeItem = NAV_ITEMS.find((item) => (item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to)));
+  const activeItem = activeNavItem(location.pathname);
+  const sectionLabel = activeItem ? t(activeItem.labelKey) : null;
+
+  // Tabs, history and screen readers announce the section, not a fixed
+  // "Aurum — Personal Finance" on every page.
+  useEffect(() => {
+    document.title = documentTitle(sectionLabel);
+  }, [sectionLabel]);
 
   return (
     <header className="pt-safe sticky top-0 z-30 flex min-h-14 items-center gap-3 border-b border-border bg-surface-0/95 px-3 backdrop-blur sm:px-6 lg:px-8">
@@ -27,7 +35,7 @@ export function Topbar({ mobileNavOpen, onOpenMobileNav }: TopbarProps) {
       >
         <Menu size={20} />
       </button>
-      <span className="truncate text-sm font-medium text-text-secondary">{activeItem ? t(activeItem.labelKey) : "Aurum"}</span>
+      <span className="truncate text-sm font-medium text-text-secondary">{sectionLabel ?? "Aurum"}</span>
       {workspace && <label className="ml-auto flex min-w-0 items-center gap-2 text-xs text-text-muted">
         <span className="hidden sm:inline">{t("topbar.workspace")}</span>
         <select
