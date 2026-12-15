@@ -1042,6 +1042,7 @@ const ru = {
   "entry.disabledTitle": "Вход не включён",
   "entry.disabledHowTo": "Чтобы включить вход по аккаунтам, задайте AURUM_APP_AUTH_REQUIRED=true и перезапустите Aurum: при первом входе будет предложено создать владельца. Либо закройте весь экземпляр паролем Basic Auth через AURUM_BASIC_AUTH_USER и AURUM_BASIC_AUTH_PASSWORD.",
   "entry.disabledLink": "Вход не включён",
+  "common.actionFor": "{{action}}: {{name}}",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2078,6 +2079,7 @@ const en: Record<keyof typeof ru, string> = {
   "entry.disabledTitle": "Sign-in is not enabled",
   "entry.disabledHowTo": "To enable account sign-in, set AURUM_APP_AUTH_REQUIRED=true and restart Aurum: the first visit will offer to create the owner. Or protect the whole instance with Basic Auth via AURUM_BASIC_AUTH_USER and AURUM_BASIC_AUTH_PASSWORD.",
   "entry.disabledLink": "Sign-in not enabled",
+  "common.actionFor": "{{action}}: {{name}}",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

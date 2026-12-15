@@ -4,6 +4,7 @@ import { formatExactCurrency, getIntlLocale } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { RecurringTransaction } from "@/types";
+import { IconButton } from "@/components/ui/IconButton";
 
 interface RecurringListProps {
   items: RecurringTransaction[];
@@ -68,32 +69,28 @@ export function RecurringList({ items, onPost, onEdit, onDelete, isPosting }: Re
               {formatExactCurrency(item.amount)}
             </span>
 
-            <span className="flex shrink-0 gap-1">
-              <button
-                type="button"
-                aria-label={t("recurring.postLabel")}
+            <span className="flex shrink-0">
+              <IconButton
+                label={t("common.actionFor", { action: t("recurring.postLabel"), name: item.description })}
                 disabled={isPosting}
                 onClick={() => onPost(item)}
-                className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-success disabled:opacity-50"
+                tone="success"
               >
-                <CalendarCheck size={15} />
-              </button>
-              <button
-                type="button"
-                aria-label={t("common.edit")}
+                <CalendarCheck size={15} aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                label={t("common.actionFor", { action: t("common.edit"), name: item.description })}
                 onClick={() => onEdit(item)}
-                className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
               >
-                <Pencil size={15} />
-              </button>
-              <button
-                type="button"
-                aria-label={t("common.delete")}
+                <Pencil size={15} aria-hidden="true" />
+              </IconButton>
+              <IconButton
+                label={t("common.actionFor", { action: t("common.delete"), name: item.description })}
                 onClick={() => onDelete(item)}
-                className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-danger"
+                tone="danger"
               >
-                <Trash2 size={15} />
-              </button>
+                <Trash2 size={15} aria-hidden="true" />
+              </IconButton>
             </span>
           </li>
         );

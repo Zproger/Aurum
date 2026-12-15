@@ -3,6 +3,7 @@ import { translateCategoryName } from "@/lib/categoryLabels";
 import { getCategoryIcon } from "@/lib/icons";
 import { useTranslation } from "@/lib/i18n";
 import type { Category } from "@/types";
+import { IconButton } from "@/components/ui/IconButton";
 
 interface CategoryListProps {
   items: Category[];
@@ -37,23 +38,20 @@ function CategoryRow({ category, indented, onEdit, onDelete }: RowProps) {
           </span>
         )}
       </span>
-      <span className="flex shrink-0 gap-1">
-        <button
-          type="button"
-          aria-label={t("common.edit")}
+      <span className="flex shrink-0">
+        <IconButton
+          label={t("common.actionFor", { action: t("common.edit"), name: translateCategoryName(category.name) })}
           onClick={() => onEdit(category)}
-          className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
         >
-          <Pencil size={15} />
-        </button>
-        <button
-          type="button"
-          aria-label={t("common.delete")}
+          <Pencil size={15} aria-hidden="true" />
+        </IconButton>
+        <IconButton
+          label={t("common.actionFor", { action: t("common.delete"), name: translateCategoryName(category.name) })}
           onClick={() => onDelete(category)}
-          className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-danger"
+          tone="danger"
         >
-          <Trash2 size={15} />
-        </button>
+          <Trash2 size={15} aria-hidden="true" />
+        </IconButton>
       </span>
     </li>
   );

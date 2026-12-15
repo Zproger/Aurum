@@ -4,6 +4,7 @@ import { RiskLevelPicker } from "@/components/crypto/RiskLevelPicker";
 import { formatCryptoAmount, maskAmount } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoPortfolio, RiskLevel } from "@/types";
+import { IconButton } from "@/components/ui/IconButton";
 
 interface CryptoHoldingsTableProps {
   items: CryptoHolding[];
@@ -176,29 +177,26 @@ export function CryptoHoldingsTable({
                   </span>
                 </td>
                 <td className="py-3.5 pl-4 align-middle">
-                  <div className="flex justify-end gap-1">
-                    <button
-                      type="button"
-                      aria-label={t("crypto.form.tradeButton")}
+                  <div className="flex justify-end">
+                    <IconButton
+                      label={t("common.actionFor", { action: t("crypto.form.tradeButton"), name: holding.name })}
                       onClick={(event) => {
                         event.stopPropagation();
                         onTrade(holding);
                       }}
-                      className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
                     >
-                      <Plus size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={t("common.delete")}
+                      <Plus size={15} aria-hidden="true" />
+                    </IconButton>
+                    <IconButton
+                      label={t("common.actionFor", { action: t("common.delete"), name: holding.name })}
                       onClick={(event) => {
                         event.stopPropagation();
                         onDelete(holding);
                       }}
-                      className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-danger"
+                      tone="danger"
                     >
-                      <Trash2 size={15} />
-                    </button>
+                      <Trash2 size={15} aria-hidden="true" />
+                    </IconButton>
                   </div>
                 </td>
               </tr>

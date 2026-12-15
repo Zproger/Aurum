@@ -8,6 +8,7 @@ import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
 import { useCategories } from "@/hooks/useCategories";
 import { useAccounts } from "@/hooks/useAccounts";
 import type { Transaction } from "@/types";
+import { IconButton } from "@/components/ui/IconButton";
 
 interface TransactionsTableProps {
   items: Transaction[];
@@ -86,43 +87,36 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
                 )}
               </span>
 
-              <span className="flex shrink-0 gap-1">
+              <span className="flex shrink-0">
                 {onJumpToMonth && (
-                  <button
-                    type="button"
-                    aria-label={t("transactions.jumpToMonth")}
+                  <IconButton
+                    label={t("common.actionFor", { action: t("transactions.jumpToMonth"), name: tx.description })}
                     onClick={() => onJumpToMonth(tx)}
-                    className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
                   >
-                    <CalendarSearch size={15} />
-                  </button>
+                    <CalendarSearch size={15} aria-hidden="true" />
+                  </IconButton>
                 )}
                 {tx.notes && (
-                  <button
-                    type="button"
-                    aria-label={t("transactions.viewNote")}
+                  <IconButton
+                    label={t("common.actionFor", { action: t("transactions.viewNote"), name: tx.description })}
                     onClick={() => setNoteTransaction(tx)}
-                    className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
                   >
-                    <StickyNote size={15} />
-                  </button>
+                    <StickyNote size={15} aria-hidden="true" />
+                  </IconButton>
                 )}
-                <button
-                  type="button"
-                  aria-label={t("common.edit")}
+                <IconButton
+                  label={t("common.actionFor", { action: t("common.edit"), name: tx.description })}
                   onClick={() => onEdit(tx)}
-                  className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-text-primary"
                 >
-                  <Pencil size={15} />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t("common.delete")}
+                  <Pencil size={15} aria-hidden="true" />
+                </IconButton>
+                <IconButton
+                  label={t("common.actionFor", { action: t("common.delete"), name: tx.description })}
                   onClick={() => onDelete(tx)}
-                  className="rounded-md p-1.5 text-text-muted hover:bg-surface-2 hover:text-danger"
+                  tone="danger"
                 >
-                  <Trash2 size={15} />
-                </button>
+                  <Trash2 size={15} aria-hidden="true" />
+                </IconButton>
               </span>
             </li>
           );
