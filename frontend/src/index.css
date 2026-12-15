@@ -22,6 +22,11 @@
 
   --success: #006300;
   --danger: #c1302a;
+  /* Fill behind white text (danger buttons). Separate from --danger, which in
+   * dark mode is a light red tuned for text on dark surfaces: white on it
+   * was only ~3:1. */
+  --danger-fill: #c1302a;
+  --on-danger-fill: #ffffff;
   --warning: #8a4b00;
 
   --font-family-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -71,6 +76,7 @@
 
     --success: #0ca30c;
     --danger: #e66767;
+    --danger-fill: #b42323;
     --warning: #fbbf24;
 
     --series-1: #3987e5;
@@ -100,6 +106,7 @@
 
   --success: #0ca30c;
   --danger: #e66767;
+  --danger-fill: #b42323;
   --warning: #fbbf24;
 
   --series-1: #3987e5;
@@ -124,6 +131,8 @@
   --color-gridline: var(--gridline);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-on-danger-fill: var(--on-danger-fill);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
   --color-selected: var(--selected);

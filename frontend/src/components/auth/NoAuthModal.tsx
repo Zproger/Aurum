@@ -43,7 +43,7 @@ export function NoAuthModal() {
         <button
           type="button"
           onClick={handleAccept}
-          className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-danger px-4 text-sm font-medium text-white transition-colors hover:opacity-90"
+          className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-danger-fill px-4 text-sm font-medium text-on-danger-fill transition-colors hover:opacity-90"
         >
           {t("auth.noAuthModalAccept")}
         </button>
