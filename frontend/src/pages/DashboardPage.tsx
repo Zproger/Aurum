@@ -52,19 +52,19 @@ export function DashboardPage() {
 
   return (
     <Page>
-      <PageHeader
-        title={t("nav.dashboard")}
-        actions={
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-            {/* Full row on phones so the compact month switcher keeps its name readable. */}
-            <div className="min-w-0 basis-full sm:max-w-xl sm:flex-1 sm:basis-auto">
-              <MonthSelector month={month} onChange={setMonth} />
-            </div>
-            <YearSelector years={years ?? [now.getFullYear()]} year={year} onChange={setYear} />
-            <AccountFilter />
-          </div>
-        }
-      />
+      <PageHeader title={t("nav.dashboard")} />
+      {/* Period and account filters get a row of their own under the title,
+          as on Budget and Envelopes: next to the H1 they had too little room
+          and clipped the account filter at ~800px. The month selector takes
+          whatever is left and turns compact by itself when 12 months do not
+          fit; on phones it gets a full row so its name stays readable. */}
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
+          <MonthSelector month={month} onChange={setMonth} />
+        </div>
+        <YearSelector years={years ?? [now.getFullYear()]} year={year} onChange={setYear} />
+        <AccountFilter />
+      </div>
 
       <AlertBanner excludeKeys={["risky_allocation_exceeded"]} />
       <AccountFilterNotice />
