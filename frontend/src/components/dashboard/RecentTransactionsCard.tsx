@@ -4,6 +4,7 @@ import { getCategoryIcon } from "@/lib/icons";
 import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
+import { isOpeningBalance } from "@/lib/openingBalance";
 import { useTransactions } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { queryDisplayState } from "@/lib/queryDisplayState";
@@ -56,6 +57,8 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
                 ? tx.splits.map((split) => (split.category ? translateCategoryName(split.category.name) : "?")).join(" + ")
                 : tx.category
                   ? categoryPath(tx.category, categories)
+                  : isOpeningBalance(tx)
+                  ? t("transactions.openingBalanceLabel")
                   : null;
               return (
                 <li key={tx.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
@@ -74,7 +77,7 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
                   </span>
                   <span
                     className={`shrink-0 text-sm font-medium tabular-nums ${
-                      isTransfer ? "text-text-muted" : isExpense ? "text-text-primary" : "text-success"
+                      isTransfer ? "text-text-muted" : isExpense || isOpeningBalance(tx) ? "text-text-primary" : "text-success"
                     }`}
                   >
                     {isTransfer ? "" : isExpense ? "-" : "+"}

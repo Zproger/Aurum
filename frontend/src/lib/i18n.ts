@@ -1081,6 +1081,9 @@ const ru = {
   "common.moreActions": "Действия",
   "common.skipToContent": "Перейти к содержимому",
   "sidebar.navigation": "Основное меню",
+  "transactions.form.openingBalance": "Начальный остаток",
+  "transactions.form.openingBalanceHint": "Деньги, которые уже были на счёте до начала учёта. Меняют баланс, но не считаются доходом или расходом и не попадают в категории.",
+  "transactions.openingBalanceLabel": "Начальный остаток",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2156,6 +2159,9 @@ const en: Record<keyof typeof ru, string> = {
   "common.moreActions": "Actions",
   "common.skipToContent": "Skip to content",
   "sidebar.navigation": "Main menu",
+  "transactions.form.openingBalance": "Opening balance",
+  "transactions.form.openingBalanceHint": "Money already on the account before tracking began. Changes the balance but is not counted as income or spending and has no category.",
+  "transactions.openingBalanceLabel": "Opening balance",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

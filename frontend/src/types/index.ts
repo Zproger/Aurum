@@ -2,7 +2,7 @@ export type AccountType = "checking" | "debit_card" | "savings" | "credit_card" 
 export type CategoryKind = "income" | "expense";
 export type TransactionType = "income" | "expense" | "transfer";
 export type ExchangeRateSource = "nbk" | "manual" | "csv";
-export type TransactionPurpose = "ordinary" | "investment_trade" | "dividend" | "coupon" | "fee" | "tax";
+export type TransactionPurpose = "ordinary" | "investment_trade" | "dividend" | "coupon" | "fee" | "tax" | "opening_balance";
 
 export interface StatementRow {
   source_row: string; external_id: string; date: string; type: TransactionType; amount: string;

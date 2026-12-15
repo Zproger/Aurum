@@ -5,6 +5,7 @@ import { getCategoryIcon } from "@/lib/icons";
 import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
+import { isOpeningBalance } from "@/lib/openingBalance";
 import { useCategories } from "@/hooks/useCategories";
 import { useAccounts } from "@/hooks/useAccounts";
 import type { Transaction } from "@/types";
@@ -59,6 +60,8 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
             ? tx.splits.map((split) => (split.category ? translateCategoryName(split.category.name) : "?")).join(" + ")
             : tx.category
               ? categoryPath(tx.category, categories)
+              : isOpeningBalance(tx)
+              ? t("transactions.openingBalanceLabel")
               : null;
           const destinationAccount = accounts?.find((account) => account.id === tx.transfer_account_id);
 
@@ -83,7 +86,7 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
 
               <span className="flex shrink-0 flex-col items-end tabular-nums">
                 <span className={`text-sm font-medium ${
-                  isTransfer ? "text-text-muted" : isExpense ? "text-text-primary" : "text-success"
+                  isTransfer ? "text-text-muted" : isExpense || isOpeningBalance(tx) ? "text-text-primary" : "text-success"
                 }`}>
                   {isTransfer ? "" : isExpense ? "-" : "+"}
                   {formatExactCurrency(tx.amount, tx.account.currency)}

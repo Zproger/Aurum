@@ -17,6 +17,7 @@ import { formatExactCurrency } from "@/lib/format";
 import { divideDecimal, multiplyDecimal } from "@/lib/decimal";
 import type { Tag, Transaction, TransactionInput, TransactionSplitInput, TransactionType } from "@/types";
 import { localIsoDate } from "@/lib/date";
+import { canBeOpeningBalance, isOpeningBalance, purposeForSubmit } from "@/lib/openingBalance";
 
 interface TransactionFormModalProps {
   open: boolean;
@@ -47,6 +48,8 @@ const EMPTY_FORM = {
   merchant: "",
   notes: "",
   date: todayIso(),
+  // Money already on the account when tracking began (see lib/openingBalance.ts).
+  opening_balance: false,
 };
 
 interface SplitRowState {
@@ -125,6 +128,7 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
             ? String(transaction.category_id)
             : "",
         transfer_account_id: transaction.transfer_account_id ? String(transaction.transfer_account_id) : "",
+        opening_balance: isOpeningBalance(transaction),
         amount: transaction.amount,
         currency: transaction.currency,
         transaction_amount: transaction.transaction_amount,
@@ -247,11 +251,11 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
   // runs while editing an existing row — the backend doesn't re-decide those
   // either.
   useEffect(() => {
-    if (transaction || categoryEdited || splitMode) return;
+    if (transaction || categoryEdited || splitMode || form.opening_balance) return;
     const suggested = categoryMatch.data?.category_id;
     if (!suggested) return;
     setForm((prev) => (prev.category_id ? prev : { ...prev, category_id: String(suggested) }));
-  }, [categoryMatch.data, transaction, categoryEdited, splitMode]);
+  }, [categoryMatch.data, transaction, categoryEdited, splitMode, form.opening_balance]);
 
   function updateSplitRow(key: string, patch: Partial<SplitRowState>) {
     setSplitRows((prev) => prev.map((row) => (row.key === key ? { ...row, ...patch } : row)));
@@ -409,11 +413,17 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
     // a row whose transaction_amount disagrees with its account debit.
     const submittedAmount = isForeignCurrency ? form.amount : form.transaction_amount;
 
+    // An opening balance carries no category or splits (the backend refuses
+    // both), so marking a row clears whatever it had.
+    const markedOpening = form.opening_balance && canBeOpeningBalance(form.type);
+    if (markedOpening) splits = transaction && transaction.splits.length > 0 ? [] : undefined;
+
     const payload: TransactionInput = {
       type: form.type,
       account_id: Number(form.account_id),
+      purpose: purposeForSubmit({ openingBalance: form.opening_balance, type: form.type, previous: transaction?.purpose }),
       category_id:
-        form.type === "transfer" || (splits && splits.length > 0)
+        form.type === "transfer" || markedOpening || (splits && splits.length > 0)
           ? null
           : form.category_id
             ? Number(form.category_id)
@@ -677,7 +687,26 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
           />
         </div>
 
-        {form.type !== "transfer" && (
+        {canBeOpeningBalance(form.type) && (
+          <label className="flex min-h-11 items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-sm text-text-primary">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-[var(--selected)]"
+              checked={form.opening_balance}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setForm((prev) => ({ ...prev, opening_balance: checked }));
+                if (checked) setSplitMode(false);
+              }}
+            />
+            <span>
+              {t("transactions.form.openingBalance")}
+              <span className="mt-0.5 block text-xs text-text-muted">{t("transactions.form.openingBalanceHint")}</span>
+            </span>
+          </label>
+        )}
+
+        {form.type !== "transfer" && !form.opening_balance && (
           <div>
             <div className="flex items-center justify-between">
               <Label htmlFor="category">{t("transactions.form.categoryLabel")}</Label>
