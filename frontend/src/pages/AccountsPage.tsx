@@ -10,6 +10,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { AccountWithBalance } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 export function AccountsPage() {
   const { t } = useTranslation();
@@ -46,6 +47,7 @@ export function AccountsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.accounts")} />
       <Card>
         <CardHeader>
           <CardTitle>{t("nav.accounts")}</CardTitle>

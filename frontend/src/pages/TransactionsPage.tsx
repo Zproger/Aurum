@@ -18,6 +18,7 @@ import { queryDisplayState } from "@/lib/queryDisplayState";
 import { buildHierarchicalCategories, translateCategoryName } from "@/lib/categoryLabels";
 import type { Transaction, TransactionType } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 const PAGE_SIZE = 20;
 
@@ -130,6 +131,7 @@ export function TransactionsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.transactions")} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <div className={`min-w-0 flex-1 ${isSearching ? "pointer-events-none opacity-50" : ""}`}>

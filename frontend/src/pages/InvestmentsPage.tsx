@@ -9,6 +9,7 @@ import { TradernetCard } from "@/components/investments/TradernetCard";
 import { InvestmentSetupCard } from "@/components/investments/InvestmentSetupCard";
 import { PositionsTable } from "@/components/investments/PositionsTable";
 import { SecurityOperationsCard } from "@/components/investments/SecurityOperationsCard";
+import { PageHeader } from "@/components/ui/Page";
 
 export function InvestmentsPage() {
   const { t } = useTranslation();
@@ -27,6 +28,7 @@ export function InvestmentsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.investments")} />
       <TradernetCard />
       <InvestmentSetupCard
         investmentAccounts={investmentAccounts}

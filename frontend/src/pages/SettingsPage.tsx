@@ -8,6 +8,7 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useAppSettings } from "@/hooks/useSettings";
 import { t } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
+import { PageHeader } from "@/components/ui/Page";
 
 export function SettingsPage() {
   // The version line is purely informational and simply stays hidden while
@@ -19,6 +20,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.settings")} />
       {/* A stale settings state is not worth a banner: the cached values are still the saved ones. */}
       {displayState === "unavailable" && (
         <QueryStateNotice state={displayState} unavailableText={t("settings.unavailable")} staleText="" />

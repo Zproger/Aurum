@@ -11,6 +11,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Goal } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 export function GoalsPage() {
   const { t } = useTranslation();
@@ -46,6 +47,7 @@ export function GoalsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.goals")} />
       <Card>
         <CardHeader>
           <CardTitle>{t("nav.goals")}</CardTitle>

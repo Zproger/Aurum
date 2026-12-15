@@ -26,6 +26,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { CryptoHolding, CryptoPortfolio, CryptoRange, CryptoTransaction, RiskLevel } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 function formatSyncedAt(iso: string): string {
   return new Intl.DateTimeFormat(getIntlLocale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -115,6 +116,7 @@ export function CryptoPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.crypto")} />
       <CryptoPortfolioTabs
         portfolios={portfolios ?? []}
         activeId={portfolioFilter}

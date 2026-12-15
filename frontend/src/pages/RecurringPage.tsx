@@ -10,6 +10,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { RecurringTransaction } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 export function RecurringPage() {
   const { t } = useTranslation();
@@ -43,6 +44,7 @@ export function RecurringPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.recurring")} />
       <Card>
         <CardHeader>
           <CardTitle>{t("nav.recurring")}</CardTitle>

@@ -11,6 +11,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Category, CategoryKind } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 // Alphabetical by displayed (translated) name — same locale-aware sort
 // BudgetFormModal's category picker uses, so a default category shown as
@@ -59,6 +60,7 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.categories")} />
       <QueryStateNotice
         state={displayState}
         unavailableText={t("category.unavailable")}

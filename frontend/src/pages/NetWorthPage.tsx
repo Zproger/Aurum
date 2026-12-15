@@ -18,6 +18,7 @@ import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Asset, AssetRevaluationReminder, NetWorthRange } from "@/types";
 import { useStoredChoice } from "@/hooks/useStoredChoice";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 const NET_WORTH_RANGES: readonly NetWorthRange[] = ["30d", "90d", "1y", "5y", "all"];
 
@@ -97,6 +98,7 @@ export function NetWorthPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.netWorth")} />
       <AlertBanner />
 
       {(revaluationReminders ?? []).map((reminder) => (

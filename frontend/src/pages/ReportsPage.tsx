@@ -22,6 +22,7 @@ import { buildHierarchicalCategories, translateCategoryName } from "@/lib/catego
 import type { Transaction } from "@/types";
 import { confirmAction } from "@/lib/confirm";
 import { defaultReportCategoryId } from "@/lib/reportDefaults";
+import { PageHeader } from "@/components/ui/Page";
 
 const PAGE_SIZE = 20;
 
@@ -106,6 +107,7 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.reports")} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xs flex-1">
           <Label htmlFor="report-category">{t("reports.categoryLabel")}</Label>

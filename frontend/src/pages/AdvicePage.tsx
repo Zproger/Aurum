@@ -8,6 +8,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { AdviceItem } from "@/types";
+import { PageHeader } from "@/components/ui/Page";
 
 const TONE_STYLES: Record<AdviceItem["tone"], string> = {
   positive: "border-success/30 bg-success/10 text-success",
@@ -58,6 +59,7 @@ export function AdvicePage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.advice")} />
       <Card>
         <CardHeader>
           <CardTitle>{t("nav.advice")}</CardTitle>

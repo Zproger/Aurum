@@ -17,6 +17,7 @@ import { queryDisplayState } from "@/lib/queryDisplayState";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { Budget, BudgetStatus } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 export function BudgetPage() {
   const { t, currency } = useTranslation();
@@ -58,6 +59,7 @@ export function BudgetPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.budget")} />
       <AlertBanner />
       <ContextualHelp topicId="budgets" />
 

@@ -20,6 +20,7 @@ import { TRANSACTION_TYPE_KEYS } from "@/lib/transactionLabels";
 import { cn } from "@/lib/utils";
 import type { CategorizationRule, RuleApplyResult } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { PageHeader } from "@/components/ui/Page";
 
 export function CategorizationRulesPage() {
   const { t } = useTranslation();
@@ -98,6 +99,7 @@ export function CategorizationRulesPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.rules")} />
       <ContextualHelp topicId="rules" />
       <Card>
         <CardHeader>

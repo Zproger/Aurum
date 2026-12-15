@@ -9,6 +9,7 @@ import { useTransactionYears } from "@/hooks/useTransactions";
 import { computeRange, type CustomYearRange, type RangePreset } from "@/lib/dateRange";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
+import { PageHeader } from "@/components/ui/Page";
 
 export function CashFlowPage() {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export function CashFlowPage() {
 
   return (
     <div className="space-y-5">
+      <PageHeader title={t("nav.cashFlow")} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         <AccountFilter />
         <PillSelector options={RANGE_OPTIONS} value={range} onChange={setRange} ariaLabel={t("common.period")} />
