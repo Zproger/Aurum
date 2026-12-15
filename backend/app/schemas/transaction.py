@@ -40,6 +40,29 @@ def transfer_rule_violation(
     return None
 
 
+def opening_balance_rule_violation(
+    *,
+    type: TransactionType,
+    purpose: TransactionPurpose,
+    category_id: int | None,
+    split_count: int,
+) -> str | None:
+    """An opening balance records money already on an account when tracking
+    began: it moves the balance but is neither income nor spending. Keeping
+    it uncategorized is what keeps it out of budgets, reports and the
+    spending breakdown, which all group by category (see
+    services/purpose_filters.py for the uncategorized totals). Checked on
+    create and, like the rules above, on the row as it would look after a
+    patch."""
+    if purpose != TransactionPurpose.OPENING_BALANCE:
+        return None
+    if type == TransactionType.TRANSFER:
+        return "an opening balance cannot be a transfer"
+    if category_id is not None or split_count:
+        return "an opening balance must not have a category or splits"
+    return None
+
+
 def split_rule_violation(
     *,
     type: TransactionType,
@@ -169,6 +192,11 @@ class TransactionCreate(TransactionBase):
             category_id=self.category_id,
             split_count=len(splits),
             split_total=sum((s.amount for s in splits), Decimal("0")) if splits else None,
+        )
+        if violation:
+            raise ValueError(violation)
+        violation = opening_balance_rule_violation(
+            type=self.type, purpose=self.purpose, category_id=self.category_id, split_count=len(splits)
         )
         if violation:
             raise ValueError(violation)

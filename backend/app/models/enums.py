@@ -32,6 +32,9 @@ class ExchangeRateSource(str, enum.Enum):
 class TransactionPurpose(str, enum.Enum):
     ORDINARY = "ordinary"
     INVESTMENT_TRADE = "investment_trade"
+    # Money already on the account when tracking began: moves the balance,
+    # but is neither income nor spending (see services/purpose_filters.py).
+    OPENING_BALANCE = "opening_balance"
     DIVIDEND = "dividend"
     COUPON = "coupon"
     FEE = "fee"

@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AccountIds, RequestWorkspace, filter_accounts, scope_to_workspace
-from app.models.enums import TransactionPurpose, TransactionType
+from app.models.enums import TransactionType
 from app.models.account import Account
 from app.models.exchange_rate import ExchangeRate
 from app.models.transaction import Transaction
@@ -24,6 +24,7 @@ from app.services.account_service import account_balances
 from app.services.category_rollup import rollup_spending_by_top_level_category
 from app.services.currency import transaction_amount_kzt
 from app.services.exchange_rate_service import get_exchange_rate
+from app.services.purpose_filters import counts_as_income_or_expense
 from app.services.reporting_currency import reporting_converter
 from app.services.settings_service import get_or_create_app_settings
 
@@ -150,7 +151,7 @@ async def get_dashboard_summary(
         .where(
             Transaction.date >= start,
             Transaction.date <= end,
-            Transaction.purpose != TransactionPurpose.INVESTMENT_TRADE,
+            counts_as_income_or_expense(),
         )
         .group_by(Transaction.type)
     )

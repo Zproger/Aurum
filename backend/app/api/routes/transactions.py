@@ -11,7 +11,7 @@ from app.api.deps import RequestWorkspace, get_request_workspace, get_session
 from app.core.audit import log_destructive
 from app.models.account import Account
 from app.models.category import Category
-from app.models.enums import CategoryKind, ExchangeRateSource, TransactionType
+from app.models.enums import CategoryKind, ExchangeRateSource, TransactionPurpose, TransactionType
 from app.models.tag import Tag
 from app.models.transaction import Transaction, TransactionSplit
 from app.schemas.transaction import (
@@ -22,6 +22,7 @@ from app.schemas.transaction import (
     TransactionRead,
     TransactionSplitInput,
     TransactionUpdate,
+    opening_balance_rule_violation,
     split_rule_violation,
     transfer_rule_violation,
 )
@@ -244,6 +245,10 @@ async def _apply_categorization_rule(
     is otherwise happy with.
     """
     if fields.get("category_id") is not None:
+        return
+    if fields.get("purpose") == TransactionPurpose.OPENING_BALANCE:
+        # An opening balance stays uncategorized by rule (see
+        # opening_balance_rule_violation), so no saved rule may file it.
         return
     expected_kind = _TYPE_TO_CATEGORY_KIND.get(fields["type"])
     if expected_kind is None:
@@ -496,6 +501,14 @@ async def update_transaction(
     )
     if split_violation:
         raise HTTPException(status_code=400, detail=split_violation)
+    opening_violation = opening_balance_rule_violation(
+        type=effective_type,
+        purpose=updates.get("purpose", transaction.purpose),
+        category_id=effective_category_id,
+        split_count=split_count,
+    )
+    if opening_violation:
+        raise HTTPException(status_code=400, detail=opening_violation)
 
     updates = await _currency_fields(session, updates, context, transaction)
 

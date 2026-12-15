@@ -11,11 +11,12 @@ from sqlalchemy import extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AccountIds, RequestWorkspace, filter_accounts, scope_to_workspace
-from app.models.enums import TransactionPurpose, TransactionType
+from app.models.enums import TransactionType
 from app.models.account import Account
 from app.models.transaction import Transaction
 from app.schemas.cash_flow import CashFlowPoint, CashFlowResponse
 from app.services.currency import transaction_amount_kzt
+from app.services.purpose_filters import counts_as_income_or_expense
 from app.services.reporting_currency import reporting_converter
 
 
@@ -34,7 +35,7 @@ async def get_cash_flow(
         select(func.min(Transaction.date), func.max(Transaction.date)), Transaction, context
     ).where(
         Transaction.type != TransactionType.TRANSFER,
-        Transaction.purpose != TransactionPurpose.INVESTMENT_TRADE,
+        counts_as_income_or_expense(),
     )
     bounds_stmt = filter_accounts(bounds_stmt, Transaction.account_id, account_ids)
     if start_date:
@@ -72,7 +73,7 @@ async def get_cash_flow(
     )
     rows_stmt = scope_to_workspace(rows_stmt, Account, context).where(
         Transaction.type != TransactionType.TRANSFER,
-        Transaction.purpose != TransactionPurpose.INVESTMENT_TRADE,
+        counts_as_income_or_expense(),
         Transaction.date >= effective_start,
         Transaction.date <= effective_end,
     ).group_by("year", "month", Transaction.type)

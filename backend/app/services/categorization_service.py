@@ -23,7 +23,7 @@ from sqlalchemy.orm import selectinload
 
 from app.api.deps import RequestWorkspace, scope_to_workspace
 from app.models.categorization_rule import CategorizationRule
-from app.models.enums import CategoryKind, MatchType, TransactionType
+from app.models.enums import CategoryKind, MatchType, TransactionPurpose, TransactionType
 from app.models.transaction import Transaction
 from app.schemas.categorization import (
     CategorizationRuleCreate,
@@ -303,6 +303,9 @@ async def apply_rules(
         Transaction,
         context,
     )
+    # Opening balances stay uncategorized on purpose (they are neither
+    # income nor spending), so rules never file them under a category.
+    statement = statement.where(Transaction.purpose != TransactionPurpose.OPENING_BALANCE)
     if only_uncategorized:
         statement = statement.where(Transaction.category_id.is_(None))
     transactions = list((await session.execute(statement)).scalars().all())
