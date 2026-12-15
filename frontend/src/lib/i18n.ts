@@ -1079,6 +1079,8 @@ const ru = {
   "transactions.resetFilters": "Сбросить",
   "common.showResults": "Показать",
   "common.moreActions": "Действия",
+  "common.skipToContent": "Перейти к содержимому",
+  "sidebar.navigation": "Основное меню",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2152,6 +2154,8 @@ const en: Record<keyof typeof ru, string> = {
   "transactions.resetFilters": "Reset",
   "common.showResults": "Show results",
   "common.moreActions": "Actions",
+  "common.skipToContent": "Skip to content",
+  "sidebar.navigation": "Main menu",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

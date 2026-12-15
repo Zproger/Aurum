@@ -31,10 +31,11 @@ const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ de
 const StatementImportPage = lazy(() => import("@/pages/StatementImportPage").then((m) => ({ default: m.StatementImportPage })));
 const TransactionsPage = lazy(() => import("@/pages/TransactionsPage").then((m) => ({ default: m.TransactionsPage })));
 import { AppAccessGate } from "@/components/auth/AppAccessGate";
+import { SkipLink } from "@/components/layout/SkipLink";
 
 export default function App() {
   // Financial hooks live strictly below the public mode/identity entry boundary.
-  return <AppAccessGate><FinancialShell /></AppAccessGate>;
+  return <><SkipLink /><AppAccessGate><FinancialShell /></AppAccessGate></>;
 }
 
 function FinancialShell() {
@@ -68,7 +69,7 @@ function FinancialShell() {
             fixed max-w here would leave that freed space as dead centered
             gutter instead of handing it to the page. Padding alone keeps
             content off the sidebar/viewport edges. */}
-        <main className="w-full min-w-0 px-page-inline py-page-block">
+        <main id="main-content" tabIndex={-1} className="w-full min-w-0 px-page-inline py-page-block focus:outline-none">
           <RouteBoundary key={pathname}>
           {blocked ? <WorkspaceBlockedNotice /> : <Routes>
             <Route path="/" element={<DashboardPage />} />

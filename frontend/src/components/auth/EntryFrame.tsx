@@ -19,7 +19,7 @@ export function EntryFrame({ children }: { children: ReactNode }) {
           <label className="flex items-center gap-2 text-xs text-text-secondary"><span className="sr-only">{t("entry.theme")}</span><select aria-label={t("entry.theme")} className={entryControl} value={theme} onChange={(event) => setTheme(event.target.value as Theme)}><option value="system">{t("settings.themeSystem")}</option><option value="light">{t("settings.themeLight")}</option><option value="dark">{t("settings.themeDark")}</option></select></label>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-6xl min-w-0 gap-8 px-5 py-8 sm:px-8 sm:py-16 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-20">
+      <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl min-w-0 gap-8 px-5 py-8 sm:px-8 sm:py-16 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-20 focus:outline-none">
         <section className="min-w-0 lg:pt-10">
           <p className="mb-5 text-xs font-medium uppercase tracking-[0.16em] text-text-muted">{t("entry.eyebrow")}</p>
           <h1 className="max-w-md text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{t("entry.tagline")}</h1>

@@ -18,7 +18,7 @@ function NavList({ collapsed, onNavigate }: NavListProps) {
   const isAdmin = useWorkspace()?.user.is_admin ?? false;
 
   return (
-    <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-2">
+    <nav aria-label={t("sidebar.navigation")} className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 py-2">
       {visibleNavItems(isAdmin).map((item) => {
         const Icon = item.icon;
         const label = t(item.labelKey);
@@ -26,6 +26,9 @@ function NavList({ collapsed, onNavigate }: NavListProps) {
           return (
             <span
               key={item.to}
+              role="link"
+              aria-disabled="true"
+              aria-label={`${label} (${t("nav.comingSoon")})`}
               title={collapsed ? `${label} (${t("nav.comingSoon")})` : undefined}
               className={cn(
                 "flex min-h-11 cursor-not-allowed items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-text-muted",
@@ -52,6 +55,7 @@ function NavList({ collapsed, onNavigate }: NavListProps) {
             end={item.to === "/"}
             onClick={onNavigate}
             title={collapsed ? label : undefined}
+            aria-label={collapsed ? label : undefined}
             className={({ isActive }) =>
               cn(
                 "flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
@@ -88,6 +92,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
     <>
       {/* Desktop: persistent rail, collapsible between icon-only and full width. */}
       <aside
+        id="desktop-navigation"
         className={cn(
           "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface-1 transition-[width] duration-150 lg:flex",
           collapsed ? "w-[72px]" : "w-56"
@@ -101,6 +106,9 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
             type="button"
             onClick={onToggleCollapsed}
             title={t("sidebar.expandMenu")}
+            aria-label={t("sidebar.expandMenu")}
+            aria-expanded={false}
+            aria-controls="desktop-navigation"
             className="flex min-h-11 items-center justify-center gap-2 px-0 py-4 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
           >
             <Logo size={24} />
@@ -117,12 +125,15 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
             type="button"
             onClick={onToggleCollapsed}
             title={collapsed ? t("sidebar.expandMenu") : t("sidebar.collapseMenu")}
+            aria-label={collapsed ? t("sidebar.expandMenu") : t("sidebar.collapseMenu")}
+            aria-expanded={!collapsed}
+            aria-controls="desktop-navigation"
             className={cn(
               "flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
               collapsed && "justify-center px-0"
             )}
           >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {collapsed ? <PanelLeftOpen size={18} aria-hidden="true" /> : <PanelLeftClose size={18} aria-hidden="true" />}
             {!collapsed && <span>{t("sidebar.collapse")}</span>}
           </button>
         </div>
