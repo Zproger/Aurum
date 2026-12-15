@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, CalendarSearch, Pencil, SquareDivide, StickyNote, Trash2 } from "lucide-react";
+import { ArrowLeftRight, CalendarSearch, MoreHorizontal, Pencil, SquareDivide, StickyNote, Trash2 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { getCategoryIcon } from "@/lib/icons";
 import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
@@ -26,6 +26,17 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
   const { data: categories } = useCategories();
   const { data: accounts } = useAccounts(true);
   const [noteTransaction, setNoteTransaction] = useState<Transaction | null>(null);
+  const [actionsTransaction, setActionsTransaction] = useState<Transaction | null>(null);
+
+  // Mobile action sheet: closes itself before running the chosen action, so
+  // a following dialog (edit form, delete confirmation) is not stacked on it.
+  function runAction(action: (transaction: Transaction) => void) {
+    const transaction = actionsTransaction;
+    setActionsTransaction(null);
+    if (transaction) action(transaction);
+  }
+  const sheetButton =
+    "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-text-primary hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
   if (items.length === 0) {
     return (
@@ -88,7 +99,17 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
                 )}
               </span>
 
-              <span className="flex shrink-0">
+              {/* Phones: one "⋯" button instead of up to four 44px icons, which
+               * left the description only a few characters. */}
+              <IconButton
+                className="sm:hidden"
+                label={t("common.actionFor", { action: t("common.moreActions"), name: tx.description })}
+                aria-haspopup="dialog"
+                onClick={() => setActionsTransaction(tx)}
+              >
+                <MoreHorizontal size={18} aria-hidden="true" />
+              </IconButton>
+              <span className="hidden shrink-0 sm:flex">
                 {onJumpToMonth && (
                   <IconButton
                     label={t("common.actionFor", { action: t("transactions.jumpToMonth"), name: tx.description })}
@@ -123,6 +144,35 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
           );
         })}
       </ul>
+
+      <Dialog
+        open={actionsTransaction !== null}
+        onClose={() => setActionsTransaction(null)}
+        title={actionsTransaction?.description ?? t("common.moreActions")}
+      >
+        <div className="-mx-2 flex flex-col">
+          {onJumpToMonth && (
+            <button type="button" className={sheetButton} onClick={() => runAction(onJumpToMonth)}>
+              <CalendarSearch size={18} aria-hidden="true" className="text-text-muted" />
+              {t("transactions.jumpToMonth")}
+            </button>
+          )}
+          {actionsTransaction?.notes && (
+            <button type="button" className={sheetButton} onClick={() => runAction(setNoteTransaction)}>
+              <StickyNote size={18} aria-hidden="true" className="text-text-muted" />
+              {t("transactions.viewNote")}
+            </button>
+          )}
+          <button type="button" className={sheetButton} onClick={() => runAction(onEdit)}>
+            <Pencil size={18} aria-hidden="true" className="text-text-muted" />
+            {t("common.edit")}
+          </button>
+          <button type="button" className={`${sheetButton} text-danger`} onClick={() => runAction(onDelete)}>
+            <Trash2 size={18} aria-hidden="true" />
+            {t("common.delete")}
+          </button>
+        </div>
+      </Dialog>
 
       <Dialog
         open={noteTransaction !== null}

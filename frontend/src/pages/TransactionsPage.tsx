@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FileUp, Plus, Search, X } from "lucide-react";
+import { FileUp, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
@@ -19,6 +19,7 @@ import { buildHierarchicalCategories, translateCategoryName } from "@/lib/catego
 import type { Transaction, TransactionType } from "@/types";
 import { confirmAction } from "@/lib/confirm";
 import { PageHeader } from "@/components/ui/Page";
+import { Dialog } from "@/components/ui/Dialog";
 
 const PAGE_SIZE = 20;
 
@@ -52,6 +53,9 @@ export function TransactionsPage() {
   const [tagId, setTagId] = useState<string>("");
   const [sort, setSort] = useState<TransactionSort>("date_desc");
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  // Sort is an ordering, not a filter, so it does not count as "active".
+  const activeFilterCount = [type, categoryId, tagId].filter(Boolean).length;
 
   // Raw text follows every keystroke; the debounced value is what actually
   // drives the query, so we're not refetching on every character typed.
@@ -129,6 +133,85 @@ export function TransactionsPage() {
     setPage(1);
   }
 
+
+  // Rendered inline on desktop and inside the mobile filter sheet.
+  const filterControls = (
+    <>
+    <Select
+      value={type}
+      onChange={(event) => {
+        setType(event.target.value as TransactionType | "");
+        setPage(1);
+      }}
+      className="sm:w-48"
+    >
+      <option value="">{t("transactions.allTypes")}</option>
+      <option value="expense">{t("transactions.expense")}</option>
+      <option value="income">{t("transactions.income")}</option>
+      <option value="transfer">{t("transactions.transfer")}</option>
+    </Select>
+    <Select
+      value={categoryId}
+      onChange={(event) => {
+        setCategoryId(event.target.value);
+        setPage(1);
+      }}
+      className="sm:w-56"
+    >
+      <option value="">{t("transactions.allCategories")}</option>
+      {expenseCategoryOptions.length > 0 && (
+        <optgroup label={t("reports.expenseGroup")}>
+          {expenseCategoryOptions.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.indented ? `    ↳ ` : ""}
+              {translateCategoryName(category.name)}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      {incomeCategoryOptions.length > 0 && (
+        <optgroup label={t("reports.incomeGroup")}>
+          {incomeCategoryOptions.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.indented ? `    ↳ ` : ""}
+              {translateCategoryName(category.name)}
+            </option>
+          ))}
+        </optgroup>
+      )}
+    </Select>
+    {tags && tags.length > 0 && (
+      <Select
+        value={tagId}
+        onChange={(event) => {
+          setTagId(event.target.value);
+          setPage(1);
+        }}
+        className="sm:w-48"
+      >
+        <option value="">{t("transactions.allTags")}</option>
+        {tags.map((tag) => (
+          <option key={tag.id} value={tag.id}>
+            {tag.name}
+          </option>
+        ))}
+      </Select>
+    )}
+    <Select
+      value={sort}
+      onChange={(event) => {
+        setSort(event.target.value as TransactionSort);
+        setPage(1);
+      }}
+      className="sm:w-56"
+    >
+      <option value="date_desc">{t("transactions.sortDateDesc")}</option>
+      <option value="amount_desc">{t("transactions.sortAmountDesc")}</option>
+      <option value="amount_asc">{t("transactions.sortAmountAsc")}</option>
+    </Select>
+    </>
+  );
+
   return (
     <div className="space-y-5">
       <PageHeader title={t("nav.transactions")} />
@@ -193,80 +276,38 @@ export function TransactionsPage() {
       </div>
       {isSearching && <p className="text-xs text-text-muted">{t("transactions.searchAcrossAllTime")}</p>}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Select
-          value={type}
-          onChange={(event) => {
-            setType(event.target.value as TransactionType | "");
-            setPage(1);
-          }}
-          className="sm:w-48"
-        >
-          <option value="">{t("transactions.allTypes")}</option>
-          <option value="expense">{t("transactions.expense")}</option>
-          <option value="income">{t("transactions.income")}</option>
-          <option value="transfer">{t("transactions.transfer")}</option>
-        </Select>
-        <Select
-          value={categoryId}
-          onChange={(event) => {
-            setCategoryId(event.target.value);
-            setPage(1);
-          }}
-          className="sm:w-56"
-        >
-          <option value="">{t("transactions.allCategories")}</option>
-          {expenseCategoryOptions.length > 0 && (
-            <optgroup label={t("reports.expenseGroup")}>
-              {expenseCategoryOptions.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.indented ? `    ↳ ` : ""}
-                  {translateCategoryName(category.name)}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          {incomeCategoryOptions.length > 0 && (
-            <optgroup label={t("reports.incomeGroup")}>
-              {incomeCategoryOptions.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.indented ? `    ↳ ` : ""}
-                  {translateCategoryName(category.name)}
-                </option>
-              ))}
-            </optgroup>
-          )}
-        </Select>
-        {tags && tags.length > 0 && (
-          <Select
-            value={tagId}
-            onChange={(event) => {
-              setTagId(event.target.value);
-              setPage(1);
-            }}
-            className="sm:w-48"
-          >
-            <option value="">{t("transactions.allTags")}</option>
-            {tags.map((tag) => (
-              <option key={tag.id} value={tag.id}>
-                {tag.name}
-              </option>
-            ))}
-          </Select>
-        )}
-        <Select
-          value={sort}
-          onChange={(event) => {
-            setSort(event.target.value as TransactionSort);
-            setPage(1);
-          }}
-          className="sm:w-56"
-        >
-          <option value="date_desc">{t("transactions.sortDateDesc")}</option>
-          <option value="amount_desc">{t("transactions.sortAmountDesc")}</option>
-          <option value="amount_asc">{t("transactions.sortAmountAsc")}</option>
-        </Select>
+      {/* Desktop: filters inline. Phones: one "Filters" button opening a
+       * bottom sheet, so four full-width selects do not push the list
+       * below the fold. */}
+      <div className="hidden gap-3 sm:flex sm:flex-row">
+        {filterControls}
       </div>
+      <div className="sm:hidden">
+        <Button variant="secondary" className="w-full" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          {activeFilterCount > 0 ? t("transactions.filtersActive", { count: activeFilterCount }) : t("transactions.filters")}
+        </Button>
+      </div>
+      <Dialog open={filtersOpen} onClose={() => setFiltersOpen(false)} title={t("transactions.filters")}>
+        <div className="flex flex-col gap-3">
+          {filterControls}
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setType("");
+                setCategoryId("");
+                setTagId("");
+                setSort("date_desc");
+                setPage(1);
+              }}
+            >
+              {t("transactions.resetFilters")}
+            </Button>
+            <Button onClick={() => setFiltersOpen(false)}>{t("common.showResults")}</Button>
+          </div>
+        </div>
+      </Dialog>
 
       <Card>
         <CardHeader>
