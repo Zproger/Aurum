@@ -1,3 +1,5 @@
+import { localIsoDate } from "@/lib/date";
+
 /** Shared by CashFlowPage and ReportsPage — both offer the same four
  * period presets over their respective date-ranged endpoints. */
 export type RangePreset = "all" | "this_year" | "5y" | "custom";
@@ -8,7 +10,7 @@ export interface CustomYearRange {
 }
 
 function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return localIsoDate(date);
 }
 
 export function computeRange(

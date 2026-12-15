@@ -16,6 +16,7 @@ import { buildHierarchicalCategories, translateCategoryName } from "@/lib/catego
 import { formatCurrency } from "@/lib/format";
 import { divideDecimal, multiplyDecimal } from "@/lib/decimal";
 import type { Tag, Transaction, TransactionInput, TransactionSplitInput, TransactionType } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 interface TransactionFormModalProps {
   open: boolean;
@@ -24,7 +25,7 @@ interface TransactionFormModalProps {
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return localIsoDate();
 }
 
 const EMPTY_FORM = {

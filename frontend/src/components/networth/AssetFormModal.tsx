@@ -5,6 +5,7 @@ import { Input, Label, Select } from "@/components/ui/Input";
 import { useAddAssetValuation, useCreateAsset, useUpdateAsset } from "@/hooks/useAssets";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { Asset, AssetClass, AssetValuationMode, CapitalRole, RiskLevel } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 interface AssetFormModalProps {
   open: boolean;
@@ -19,7 +20,7 @@ const RISK_LEVELS: RiskLevel[] = ["low", "medium", "high"];
 const VALUATION_MODES: AssetValuationMode[] = ["manual_only", "straight_line", "annual_percentage"];
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return localIsoDate();
 }
 
 const EMPTY_FORM = {

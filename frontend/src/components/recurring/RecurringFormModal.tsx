@@ -8,6 +8,7 @@ import { useCreateRecurring, useUpdateRecurring } from "@/hooks/useRecurring";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { RecurringFrequency, RecurringTransaction, TransactionType } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 interface RecurringFormModalProps {
   open: boolean;
@@ -16,7 +17,7 @@ interface RecurringFormModalProps {
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return localIsoDate();
 }
 
 const EMPTY_FORM = {

@@ -8,6 +8,7 @@ import { trimTrailingZeros } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { CryptoHolding, CryptoTransaction, CryptoTransactionType } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 interface CryptoTransactionModalProps {
   open: boolean;
@@ -32,7 +33,7 @@ export function CryptoTransactionModal({ open, onClose, holding, transaction = n
   const [type, setType] = useState<CryptoTransactionType>("buy");
   const [quantity, setQuantity] = useState("");
   const [pricePerUnit, setPricePerUnit] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localIsoDate());
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +52,7 @@ export function CryptoTransactionModal({ open, onClose, holding, transaction = n
       setType("buy");
       setQuantity("");
       setPricePerUnit("");
-      setDate(new Date().toISOString().slice(0, 10));
+      setDate(localIsoDate());
       setNote("");
     }
     setError(null);

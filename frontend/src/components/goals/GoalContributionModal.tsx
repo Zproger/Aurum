@@ -5,6 +5,7 @@ import { Input, Label } from "@/components/ui/Input";
 import { useAddGoalContribution } from "@/hooks/useGoals";
 import { useTranslation } from "@/lib/i18n";
 import type { Goal } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 interface GoalContributionModalProps {
   open: boolean;
@@ -13,7 +14,7 @@ interface GoalContributionModalProps {
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return localIsoDate();
 }
 
 export function GoalContributionModal({ open, onClose, goal }: GoalContributionModalProps) {

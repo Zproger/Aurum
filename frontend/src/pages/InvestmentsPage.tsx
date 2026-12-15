@@ -12,14 +12,17 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import { TradernetCard } from "@/components/investments/TradernetCard";
+import { localIsoDate } from "@/lib/date";
 
 const field = "h-9 w-full rounded-lg border border-border bg-surface-0 px-3 text-sm text-text-primary";
-const today = new Date().toISOString().slice(0, 10);
 const number = (value: string | null, currency: string) => value === null ? "—" :
   new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value));
 
 export function InvestmentsPage() {
   const { t } = useTranslation();
+  // Computed per render (not at module load) so a tab left open past midnight
+  // still defaults new records to the current local date.
+  const today = localIsoDate();
   const { data: accountsData, isError: isAccountsError } = useAccounts();
   const accounts = accountsData ?? [];
   const { data: portfoliosData, isLoading: isPortfoliosLoading, isError: isPortfoliosError } = useInvestmentPortfolios();

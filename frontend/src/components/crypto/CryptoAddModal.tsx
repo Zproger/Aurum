@@ -7,6 +7,7 @@ import { Input, Label, Select } from "@/components/ui/Input";
 import { useCreateCryptoHolding, useCryptoHoldings, useCryptoPortfolios } from "@/hooks/useCrypto";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { CryptoSearchResult, RiskLevel } from "@/types";
+import { localIsoDate } from "@/lib/date";
 
 const RISK_LEVELS: RiskLevel[] = ["low", "medium", "high"];
 
@@ -42,7 +43,7 @@ export function CryptoAddModal({ open, onClose, defaultPortfolioId }: CryptoAddM
   const [portfolioId, setPortfolioId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState("");
   const [pricePerUnit, setPricePerUnit] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localIsoDate());
   // Defaults to "high", same as the backend default — crypto is this app's
   // own textbook HIGH risk example — but overridable per coin here.
   const [riskLevel, setRiskLevel] = useState<RiskLevel>("high");
@@ -56,7 +57,7 @@ export function CryptoAddModal({ open, onClose, defaultPortfolioId }: CryptoAddM
     setSelected(null);
     setQuantity("");
     setPricePerUnit("");
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(localIsoDate());
     setRiskLevel("high");
     setNetwork("");
     setSearchError(null);
