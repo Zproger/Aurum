@@ -1034,6 +1034,11 @@ const ru = {
   "months.oct": "Окт",
   "months.nov": "Ноя",
   "months.dec": "Дек",
+  "month.selector": "Выбор месяца",
+  "month.previous": "Предыдущий месяц",
+  "month.next": "Следующий месяц",
+  "common.period": "Период",
+  "crypto.overview.view": "Вид графика",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2062,6 +2067,11 @@ const en: Record<keyof typeof ru, string> = {
   "months.oct": "Oct",
   "months.nov": "Nov",
   "months.dec": "Dec",
+  "month.selector": "Month",
+  "month.previous": "Previous month",
+  "month.next": "Next month",
+  "common.period": "Period",
+  "crypto.overview.view": "Chart view",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

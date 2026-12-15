@@ -36,7 +36,7 @@ export function CashFlowPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <AccountFilter />
-        <PillSelector options={RANGE_OPTIONS} value={range} onChange={setRange} />
+        <PillSelector options={RANGE_OPTIONS} value={range} onChange={setRange} ariaLabel={t("common.period")} />
         {range === "custom" && (
           <YearRangeSelector
             years={years ?? [now.getFullYear()]}

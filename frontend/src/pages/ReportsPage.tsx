@@ -145,6 +145,7 @@ export function ReportsPage() {
               setRange(value);
               setPage(1);
             }}
+            ariaLabel={t("common.period")}
           />
           {range === "custom" && (
             <YearRangeSelector

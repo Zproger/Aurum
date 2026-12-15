@@ -58,8 +58,9 @@ export function DashboardPage() {
       <PageHeader
         title={t("nav.dashboard")}
         actions={
-          <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
-            <div className="min-w-0 flex-1 sm:max-w-xl">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+            {/* Full row on phones so the compact month switcher keeps its name readable. */}
+            <div className="min-w-0 basis-full sm:max-w-xl sm:flex-1 sm:basis-auto">
               <MonthSelector month={month} onChange={setMonth} />
             </div>
             <YearSelector years={years ?? [now.getFullYear()]} year={year} onChange={setYear} />

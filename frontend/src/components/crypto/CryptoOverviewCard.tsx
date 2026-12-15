@@ -86,6 +86,7 @@ export function CryptoOverviewCard({
             ]}
             value={tab}
             onChange={setTab}
+            ariaLabel={t("crypto.overview.view")}
           />
           {tab === "history" && <CryptoRangeSelector value={range} onChange={onRangeChange} />}
         </div>

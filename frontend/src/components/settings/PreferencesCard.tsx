@@ -27,13 +27,13 @@ export function PreferencesCard() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t("settings.language")}</p>
           <div className="mt-2">
-            <PillSelector options={languageOptions} value={language} onChange={setLanguage} />
+            <PillSelector options={languageOptions} value={language} onChange={setLanguage} ariaLabel={t("settings.language")} />
           </div>
         </div>
         <div className="pt-5 sm:pl-6 sm:pt-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t("settings.theme")}</p>
           <div className="mt-2">
-            <PillSelector options={themeOptions} value={theme} onChange={setTheme} />
+            <PillSelector options={themeOptions} value={theme} onChange={setTheme} ariaLabel={t("settings.theme")} />
           </div>
         </div>
       </CardContent>

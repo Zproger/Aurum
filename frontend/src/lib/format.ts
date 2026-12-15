@@ -141,6 +141,13 @@ export function getMonthLabels(language: Language): readonly string[] {
   return language === "ru" ? MONTH_LABELS_RU : MONTH_LABELS_EN;
 }
 
+/** Full stand-alone month name, capitalized ("Декабрь", "December") for
+ * the compact one-month selector on narrow screens. `month` is 1-12. */
+export function getMonthName(month: number, language: Language): string {
+  const name = new Intl.DateTimeFormat(getIntlLocale(language), { month: "long" }).format(new Date(2000, month - 1, 1));
+  return name.charAt(0).toLocaleUpperCase(getIntlLocale(language)) + name.slice(1);
+}
+
 /** `includeYear` is for contexts spanning multiple years (e.g. an all-time
  * search) where "Aug 16" alone wouldn't say which year. */
 export function formatTransactionDate(isoDate: string, includeYear = false): string {

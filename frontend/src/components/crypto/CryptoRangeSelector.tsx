@@ -16,5 +16,5 @@ export function CryptoRangeSelector({ value, onChange }: CryptoRangeSelectorProp
     { value: "all", label: t("common.allShort") },
   ];
 
-  return <PillSelector options={ranges} value={value} onChange={onChange} />;
+  return <PillSelector options={ranges} value={value} onChange={onChange} ariaLabel={t("common.period")} />;
 }
