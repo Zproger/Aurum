@@ -4,6 +4,7 @@ import { getCategoryIcon } from "@/lib/icons";
 import { useTranslation } from "@/lib/i18n";
 import type { Category } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface CategoryListProps {
   items: Category[];
@@ -26,7 +27,7 @@ function CategoryRow({ category, indented, onEdit, onDelete }: RowProps) {
     <li className={`flex items-center gap-3 py-2.5 ${indented ? "pl-8" : ""}`}>
       <span
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-        style={{ backgroundColor: `${category.color}1a`, color: category.color }}
+        style={{ backgroundColor: tintBackground(categoryColor(category.color), 10), color: categoryColor(category.color) }}
       >
         <Icon size={15} />
       </span>

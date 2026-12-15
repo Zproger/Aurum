@@ -8,6 +8,7 @@ import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { CategoryRankingItem } from "@/types";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface CategoryRankingCardProps {
   items: CategoryRankingItem[];
@@ -91,9 +92,9 @@ export function CategoryRankingCard({
                       <span className="w-4 shrink-0 text-right text-xs tabular-nums text-text-muted">{index + 1}</span>
                       <span
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                        style={{ backgroundColor: `${item.color}26` }}
+                        style={{ backgroundColor: tintBackground(categoryColor(item.color)) }}
                       >
-                        <Icon size={15} style={{ color: item.color }} />
+                        <Icon size={15} style={{ color: categoryColor(item.color) }} />
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm text-text-primary">
                         {translateCategoryName(item.name)}
@@ -102,7 +103,7 @@ export function CategoryRankingCard({
                         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
                           <span
                             className="block h-full rounded-full"
-                            style={{ width: `${item.percent}%`, backgroundColor: item.color }}
+                            style={{ width: `${item.percent}%`, backgroundColor: categoryColor(item.color) }}
                           />
                         </span>
                         <span className="w-9 shrink-0 text-right text-xs text-text-muted tabular-nums">

@@ -7,6 +7,7 @@ import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Category, EnvelopeItem } from "@/types";
 import { envelopeProgressPercent } from "./envelopeFormLogic";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface EnvelopeTableProps {
   items: EnvelopeItem[];
@@ -67,8 +68,8 @@ function CategoryLabel({ item, depth = 0 }: { item: EnvelopeItem; depth?: 0 | 1 
   const Icon = getCategoryIcon(item.category_icon);
   return (
     <div className={cn("flex min-w-0 items-center gap-2", depth === 1 && "ml-5")}>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `${item.category_color}26` }}>
-        <Icon size={15} style={{ color: item.category_color }} />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: tintBackground(categoryColor(item.category_color)) }}>
+        <Icon size={15} style={{ color: categoryColor(item.category_color) }} />
       </span>
       <span className="min-w-0 truncate font-medium text-text-primary">{translateCategoryName(item.category_name)}</span>
     </div>

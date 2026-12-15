@@ -4,6 +4,7 @@ import { formatCurrency, formatReportingAmount, formatPercent } from "@/lib/form
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { BudgetStatus } from "@/types";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface BudgetListProps {
   items: BudgetStatus[];
@@ -36,9 +37,9 @@ export function BudgetList({ items, currency, onEdit, onDelete }: BudgetListProp
             <div className="flex items-center gap-3">
               <span
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: `${item.category_color}26` }}
+                style={{ backgroundColor: tintBackground(categoryColor(item.category_color)) }}
               >
-                <Icon size={16} style={{ color: item.category_color }} />
+                <Icon size={16} style={{ color: categoryColor(item.category_color) }} />
               </span>
               <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">
                 {translateCategoryName(item.category_name)}

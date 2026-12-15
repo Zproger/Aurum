@@ -9,6 +9,7 @@ import { useCategories } from "@/hooks/useCategories";
 import { useAccounts } from "@/hooks/useAccounts";
 import type { Transaction } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface TransactionsTableProps {
   items: Transaction[];
@@ -42,7 +43,7 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
           const isExpense = tx.type === "expense";
           const isSplit = tx.splits.length > 0;
           const Icon = isTransfer ? ArrowLeftRight : isSplit ? SquareDivide : getCategoryIcon(tx.category?.icon);
-          const color = isTransfer || isSplit ? "var(--text-muted)" : tx.category?.color ?? "var(--text-muted)";
+          const color = isTransfer || isSplit ? "var(--text-muted)" : categoryColor(tx.category?.color);
           const categoryLabel = isSplit
             ? tx.splits.map((split) => (split.category ? translateCategoryName(split.category.name) : "?")).join(" + ")
             : tx.category
@@ -54,7 +55,7 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
             <li key={tx.id} className="group flex items-center gap-3 py-3">
               <span
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: typeof color === "string" && color.startsWith("#") ? `${color}26` : "var(--surface-2)" }}
+                style={{ backgroundColor: tintBackground(color) }}
               >
                 <Icon size={16} style={{ color }} />
               </span>

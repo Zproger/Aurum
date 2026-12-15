@@ -9,6 +9,7 @@ import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { CategoryBreakdownItem } from "@/types";
 import type { QueryDisplayState } from "@/lib/queryDisplayState";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface SpendingByCategoryCardProps {
   items?: CategoryBreakdownItem[];
@@ -81,7 +82,7 @@ export function SpendingByCategoryCard({ items = [], currency, state }: Spending
                     isAnimationActive={false}
                   >
                     {items.map((item) => (
-                      <Cell key={item.category_id ?? "other"} fill={item.color} />
+                      <Cell key={item.category_id ?? "other"} fill={categoryColor(item.color)} />
                     ))}
                   </Pie>
                   <Tooltip content={<DonutTooltip currency={currency} />} />
@@ -113,9 +114,9 @@ export function SpendingByCategoryCard({ items = [], currency, state }: Spending
                     </span>
                     <span
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                      style={{ backgroundColor: `${item.color}26` }}
+                      style={{ backgroundColor: tintBackground(categoryColor(item.color)) }}
                     >
-                      <Icon size={14} style={{ color: item.color }} />
+                      <Icon size={14} style={{ color: categoryColor(item.color) }} />
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm text-text-primary">
                       {translateCategoryName(item.name)}

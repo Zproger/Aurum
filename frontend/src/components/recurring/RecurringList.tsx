@@ -5,6 +5,7 @@ import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { RecurringTransaction } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface RecurringListProps {
   items: RecurringTransaction[];
@@ -33,13 +34,13 @@ export function RecurringList({ items, onPost, onEdit, onDelete, isPosting }: Re
         const isTransfer = item.type === "transfer";
         const isExpense = item.type === "expense";
         const Icon = isTransfer ? ArrowLeftRight : getCategoryIcon(item.category_icon);
-        const color = isTransfer ? "var(--text-muted)" : item.category_color ?? "var(--text-muted)";
+        const color = isTransfer ? "var(--text-muted)" : categoryColor(item.category_color);
 
         return (
           <li key={item.id} className="flex items-center gap-3 py-3">
             <span
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundColor: color.startsWith("#") ? `${color}26` : "var(--surface-2)" }}
+              style={{ backgroundColor: tintBackground(color) }}
             >
               <Icon size={16} style={{ color }} />
             </span>

@@ -3,6 +3,7 @@ import { getCategoryIcon } from "@/lib/icons";
 import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface CategoryBreakdownChild {
   category_id: number;
@@ -58,9 +59,9 @@ export function CategoryBreakdownModal({
             <li key={child.category_id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
               <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                style={{ backgroundColor: `${child.color}26` }}
+                style={{ backgroundColor: tintBackground(categoryColor(child.color)) }}
               >
-                <Icon size={15} style={{ color: child.color }} />
+                <Icon size={15} style={{ color: categoryColor(child.color) }} />
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-text-primary">{label}</span>
               <span className="w-9 shrink-0 text-right text-xs text-text-muted tabular-nums">

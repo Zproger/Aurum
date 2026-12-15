@@ -7,6 +7,7 @@ import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
 import { useTransactions } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { queryDisplayState } from "@/lib/queryDisplayState";
+import { categoryColor, tintBackground } from "@/lib/categoryColor";
 
 interface RecentTransactionsCardProps {
   year: number;
@@ -48,7 +49,7 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
               const Icon = getCategoryIcon(tx.category?.icon);
               const isTransfer = tx.type === "transfer";
               const isExpense = tx.type === "expense";
-              const color = tx.category?.color ?? "var(--text-muted)";
+              const color = categoryColor(tx.category?.color);
               const categoryLabel = isSplit
                 ? tx.splits.map((split) => (split.category ? translateCategoryName(split.category.name) : "?")).join(" + ")
                 : tx.category
@@ -58,7 +59,7 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
                 <li key={tx.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
                   <span
                     className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                    style={{ backgroundColor: `${color}26` }}
+                    style={{ backgroundColor: tintBackground(color) }}
                   >
                     <Icon size={15} style={{ color }} />
                   </span>

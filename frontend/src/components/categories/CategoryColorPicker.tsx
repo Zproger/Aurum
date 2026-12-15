@@ -1,5 +1,6 @@
 import { useTranslation } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { CATEGORY_PRESET_COLORS, categoryColor } from "@/lib/categoryColor";
 
 interface CategoryColorPickerProps {
   value: string;
@@ -9,17 +10,9 @@ interface CategoryColorPickerProps {
 // The same 8-slot colorblind-safe categorical palette the seeded default
 // categories and every chart in the app already use — see
 // backend/app/db/seed.py and index.css's --series-* tokens.
-const PRESET_COLORS = [
-  "#2a78d6",
-  "#eb6834",
-  "#1baf7a",
-  "#eda100",
-  "#e87ba4",
-  "#008300",
-  "#4a3aa7",
-  "#e34948",
-  "#898781",
-];
+// Stored as hex; shown through lib/categoryColor.ts so swatches match how
+// the category is drawn in the current theme.
+const PRESET_COLORS = CATEGORY_PRESET_COLORS;
 
 export function CategoryColorPicker({ value, onChange }: CategoryColorPickerProps) {
   const { t } = useTranslation();
@@ -38,7 +31,7 @@ export function CategoryColorPicker({ value, onChange }: CategoryColorPickerProp
             "h-7 w-7 rounded-full border-2 transition-transform",
             normalized === color ? "scale-110 border-text-primary" : "border-transparent hover:scale-105"
           )}
-          style={{ backgroundColor: color }}
+          style={{ backgroundColor: categoryColor(color) }}
         />
       ))}
       <input

@@ -5,6 +5,7 @@ import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { useTranslation, type Language } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { CategorySpendingReport } from "@/types";
+import { categoryColor } from "@/lib/categoryColor";
 
 interface CategorySpendingChartProps {
   report: CategorySpendingReport | undefined;
@@ -111,7 +112,7 @@ export function CategorySpendingChart({ report, isLoading, unavailable = false }
                   />
                 )}
                 <Tooltip content={<ChartTooltip currency={currency} />} cursor={{ fill: "var(--surface-2)" }} />
-                <Bar dataKey="amount" fill={report.category_color} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                <Bar dataKey="amount" fill={categoryColor(report.category_color)} radius={[2, 2, 0, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           )}

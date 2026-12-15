@@ -3,6 +3,7 @@ import { getCategoryIcon } from "@/lib/icons";
 import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { NetWorthBreakdownItem } from "@/types";
+import { tintBackground } from "@/lib/categoryColor";
 
 interface AssetAllocationCardProps {
   breakdown: NetWorthBreakdownItem[];
@@ -65,7 +66,7 @@ export function AssetAllocationCard({ breakdown, currency, isLoading }: AssetAll
                   <li key={item.key} className="flex items-center gap-3 py-2.5 first:pt-3">
                     <span
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-                      style={{ backgroundColor: `${item.color}26` }}
+                      style={{ backgroundColor: tintBackground(item.color) }}
                     >
                       <Icon size={15} style={{ color: item.color }} />
                     </span>
