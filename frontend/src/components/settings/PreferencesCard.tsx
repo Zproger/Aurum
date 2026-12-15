@@ -16,9 +16,10 @@ export function PreferencesCard() {
     { value: "en", label: t("settings.languageEnglish") },
   ];
   const themeOptions: Array<{ value: Theme; label: string }> = [
-    { value: "light", label: t("settings.themeLight") },
-    { value: "dark", label: t("settings.themeDark") },
-    { value: "system", label: t("settings.themeSystem") },
+    // Named exactly as in CasaOS → Settings → Appearance.
+    { value: "graphite", label: t("settings.themeGraphite") },
+    { value: "mono-pro", label: t("settings.themeMonoPro") },
+    { value: "vibrancy", label: t("settings.themeVibrancy") },
   ];
 
   return (

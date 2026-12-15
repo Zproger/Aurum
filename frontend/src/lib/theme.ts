@@ -1,43 +1,43 @@
 import { useSyncExternalStore } from "react";
 
-export type Theme = "light" | "dark" | "system";
+// The three appearances of the CasaOS dashboard Aurum runs beside (see
+// index.css). All are dark; there is no light or "system" theme any more.
+export const THEMES = ["graphite", "mono-pro", "vibrancy"] as const;
+export type Theme = (typeof THEMES)[number];
+export const DEFAULT_THEME: Theme = "graphite";
 
 const STORAGE_KEY = "aurum:theme";
-// Kept in sync by hand with index.css's --surface-0 light/dark values —
-// same pair the anti-FOUC inline script in index.html uses.
-const SURFACE_0 = { light: "#f9f9f7", dark: "#0d0d0d" };
+// Kept in sync by hand with index.css's --surface-0 per theme — the same
+// table public/theme-init.js uses before React loads (a test checks both).
+export const SURFACE_0: Record<Theme, string> = {
+  graphite: "#0e0e10",
+  "mono-pro": "#000000",
+  vibrancy: "#3b3733",
+};
 
-function readInitialTheme(): Theme {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark" || stored === "system") return stored;
-  return "system";
+export function isTheme(value: unknown): value is Theme {
+  return typeof value === "string" && (THEMES as readonly string[]).includes(value);
 }
 
-/** Mirrors what index.html's inline script does on first load — called
- * again on every setTheme() so switching "system" while the OS is (say)
- * dark takes effect immediately instead of waiting for the next reload. */
-function applyTheme(theme: Theme): void {
-  if (theme === "system") {
-    document.documentElement.removeAttribute("data-theme");
-  } else {
-    document.documentElement.setAttribute("data-theme", theme);
-  }
+/** A saved value from before the CasaOS themes ("light", "dark", "system")
+ * or anything unknown falls back to the default theme. */
+export function normalizeTheme(value: string | null): Theme {
+  return isTheme(value) ? value : DEFAULT_THEME;
+}
 
-  const isDark =
-    theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isDark ? SURFACE_0.dark : SURFACE_0.light);
+function readInitialTheme(): Theme {
+  return normalizeTheme(localStorage.getItem(STORAGE_KEY));
+}
+
+/** Mirrors what public/theme-init.js does on first load — called again on
+ * every setTheme() so a switch takes effect immediately. */
+function applyTheme(theme: Theme): void {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SURFACE_0[theme]);
 }
 
 let currentTheme: Theme = readInitialTheme();
 const listeners = new Set<() => void>();
-
-// The system-preference case needs no listener of its own — index.css's
-// `@media (prefers-color-scheme: dark)` re-evaluates live on its own. This
-// only exists to keep the <meta name="theme-color"> in step while the user
-// has "system" selected and their OS theme changes mid-session.
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (currentTheme === "system") applyTheme(currentTheme);
-});
 
 export function getTheme(): Theme {
   return currentTheme;

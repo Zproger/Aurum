@@ -55,7 +55,9 @@ function FinancialShell() {
   }, [settings]);
 
   return (
-    <div className="flex min-h-dvh w-full min-w-0 overflow-x-clip bg-surface-0">
+    // No background of its own: the body paints the theme's wallpaper
+    // (index.css --wallpaper) behind the whole shell, as CasaOS does.
+    <div className="flex min-h-dvh w-full min-w-0 overflow-x-clip">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapsed={() => setCollapsed(!collapsed)}

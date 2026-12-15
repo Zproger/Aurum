@@ -248,7 +248,7 @@ available over plain HTTP on the trusted LAN.
 
 Inside Telegram the Mini App behaves like a standalone app: on phones it opens
 full screen, Telegram's header and background take Aurum's colours (and follow
-the light/dark theme), swipe-to-close is disabled while scrolling, Telegram's
+the chosen Graphite, Mono Pro or Vibrancy theme), swipe-to-close is disabled while scrolling, Telegram's
 native Back button follows in-app navigation, and content stays clear of
 Telegram's floating buttons and the device notch. Desktop Telegram keeps the
 regular expanded panel.

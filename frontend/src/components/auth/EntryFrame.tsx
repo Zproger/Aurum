@@ -11,12 +11,12 @@ export function EntryFrame({ children }: { children: ReactNode }) {
   const { t, language, setLanguage } = useTranslation();
   const { theme, setTheme } = useTheme();
   return (
-    <div className="pt-safe min-h-dvh bg-surface-0 text-text-primary">
+    <div className="pt-safe min-h-dvh text-text-primary">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8">
         <Link to="/login" className="flex min-h-11 items-center gap-2 text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-focus"><span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-text-primary text-surface-1">A</span>Aurum</Link>
         <div className="flex flex-wrap gap-3">
           <label className="flex items-center gap-2 text-xs text-text-secondary"><span className="sr-only">{t("entry.language")}</span><select aria-label={t("entry.language")} className={entryControl} value={language} onChange={(event) => setLanguage(event.target.value as "ru" | "en")}><option value="ru">RU</option><option value="en">EN</option></select></label>
-          <label className="flex items-center gap-2 text-xs text-text-secondary"><span className="sr-only">{t("entry.theme")}</span><select aria-label={t("entry.theme")} className={entryControl} value={theme} onChange={(event) => setTheme(event.target.value as Theme)}><option value="system">{t("settings.themeSystem")}</option><option value="light">{t("settings.themeLight")}</option><option value="dark">{t("settings.themeDark")}</option></select></label>
+          <label className="flex items-center gap-2 text-xs text-text-secondary"><span className="sr-only">{t("entry.theme")}</span><select aria-label={t("entry.theme")} className={entryControl} value={theme} onChange={(event) => setTheme(event.target.value as Theme)}><option value="graphite">{t("settings.themeGraphite")}</option><option value="mono-pro">{t("settings.themeMonoPro")}</option><option value="vibrancy">{t("settings.themeVibrancy")}</option></select></label>
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl min-w-0 gap-8 px-5 py-8 sm:px-8 sm:py-16 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-20 focus:outline-none">

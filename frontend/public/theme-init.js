@@ -1,8 +1,7 @@
-// Applies the saved theme (light/dark/system) to <html> before the first
-// paint, so an explicit override never flashes the wrong theme for a frame
-// while React/lib/theme.ts loads. "system" needs no attribute at all —
-// index.css's prefers-color-scheme media query already handles that case
-// with zero JS.
+// Applies the saved theme (graphite/mono-pro/vibrancy) to <html> before the
+// first paint, so it never flashes the wrong theme for a frame while
+// React/lib/theme.ts loads. A value saved before the CasaOS themes
+// ("light", "dark", "system") or anything unknown becomes graphite.
 //
 // Lives in public/ as its own file rather than inline in index.html so the
 // Content-Security-Policy in frontend/nginx.conf can forbid inline scripts
@@ -12,13 +11,12 @@
 // <head>, which still blocks the first paint, so the no-flash behaviour is
 // unchanged.
 (function () {
+  // Kept in sync by hand with index.css's --surface-0 per theme and
+  // lib/theme.ts's SURFACE_0 (checked by lib/theme.test.ts).
+  var surfaces = { graphite: "#0e0e10", "mono-pro": "#000000", vibrancy: "#3b3733" };
   var stored = localStorage.getItem("aurum:theme");
-  if (stored === "light" || stored === "dark") {
-    document.documentElement.setAttribute("data-theme", stored);
-  }
-  var isDark =
-    stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var theme = Object.prototype.hasOwnProperty.call(surfaces, stored) ? stored : "graphite";
+  document.documentElement.setAttribute("data-theme", theme);
   var meta = document.querySelector('meta[name="theme-color"]');
-  // Kept in sync by hand with index.css's --surface-0 light/dark values.
-  if (meta) meta.setAttribute("content", isDark ? "#0d0d0d" : "#f9f9f7");
+  if (meta) meta.setAttribute("content", surfaces[theme]);
 })();

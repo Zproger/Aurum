@@ -186,7 +186,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     title: { ru: "Настройки", en: "Settings" },
     purpose: { ru: "Управляет языком, темой, основной валютой, порогами предупреждений и резервными копиями.", en: "Controls language, theme, primary currency, alert thresholds, and backups." },
     whenToUse: { ru: "Настройте интерфейс при первом запуске и экспортируйте копию перед рискованными изменениями.", en: "Set up the interface on first use and export a backup before risky changes." },
-    example: { ru: "Можно выбрать English, тёмную тему и KZT как основную валюту отображения.", en: "You can choose Russian, dark mode, and KZT as the primary display currency." },
+    example: { ru: "Можно выбрать English, тему Mono Pro и KZT как основную валюту отображения.", en: "You can choose Russian, the Mono Pro theme, and KZT as the primary display currency." },
     misunderstanding: { ru: "Смена основной валюты меняет отображение, но не переписывает исходные суммы операций.", en: "Changing the primary currency changes display, not the original amounts of past transactions." },
   },  {
     id: "admin",

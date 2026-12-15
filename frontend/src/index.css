@@ -1,35 +1,46 @@
 @import "tailwindcss";
 
 /* Aurum design tokens. Components consume semantic names so appearance can
- * change without page-specific color, spacing, or elevation decisions. */
+ * change without page-specific color, spacing, or elevation decisions.
+ *
+ * Three dark themes mirror the CasaOS appearances on the same server, so
+ * Aurum opened from the CasaOS dashboard looks like part of it:
+ *   graphite (default, :root) — graphite greys, blue accent;
+ *   mono-pro — pure black, white accent, flat (no shadows), tighter radii;
+ *   vibrancy — warm taupe wallpaper, soft cards, generous radii.
+ * lib/theme.ts sets <html data-theme>; public/theme-init.js applies it
+ * before the first paint. Colors are solid (not CasaOS's translucent glass)
+ * so every text/background pair has a fixed, testable contrast — see
+ * components/ui/colorContrast.test.ts. */
 :root {
-  color-scheme: light;
-  --surface-0: #f5f6f8; /* page plane */
-  --surface-1: #ffffff; /* card surface */
-  --surface-2: #eceef2; /* hover/active wash */
-  --surface-accent: #e8edf7;
-  --text-primary: #202733;
-  --text-secondary: #505b6b;
-  --text-muted: #636d7c;
-  --border: rgba(32, 39, 51, 0.1);
-  --gridline: #e2e6ed;
-  --focus: #1d4ed8;
-  /* Selected toggle/pill: a neutral inverted fill, so "chosen" never reads
-   * as the income green or the expense red. */
-  --selected: var(--text-primary);
-  --on-selected: var(--surface-1);
-  --scrim: rgba(11, 11, 11, 0.56);
+  color-scheme: dark;
+  --surface-0: #0e0e10; /* page plane */
+  --surface-1: #1d1d20; /* card surface */
+  --surface-2: #2a2a2e; /* hover/active wash */
+  --surface-accent: #13283f;
+  --wallpaper: radial-gradient(120% 80% at 50% -10%, #2a2a2e 0%, #151517 45%, #0b0b0c 100%);
+  --text-primary: #f5f5f7;
+  --text-secondary: #b4b4ba;
+  --text-muted: #9a9aa0;
+  --border: rgba(255, 255, 255, 0.08);
+  --gridline: #2e2e33;
+  --focus: #409cff;
+  /* Selected toggle/pill: the theme accent, so "chosen" never reads as the
+   * income green or the expense red. */
+  --selected: #0a6fdb;
+  --on-selected: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.6);
 
-  --success: #006300;
-  --danger: #c1302a;
-  /* Fill behind white text (danger buttons). Separate from --danger, which in
-   * dark mode is a light red tuned for text on dark surfaces: white on it
-   * was only ~3:1. */
-  --danger-fill: #c1302a;
+  --success: #30d158;
+  --danger: #ff5b50;
+  /* Fill behind white text (danger buttons). Separate from --danger, which
+   * is a light red tuned for text on dark surfaces: white on it is only
+   * ~3:1. */
+  --danger-fill: #c9302c;
   --on-danger-fill: #ffffff;
-  --warning: #8a4b00;
+  --warning: #ffd60a;
 
-  --font-family-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-size-page-title: 1.5rem;
   --line-height-page-title: 2rem;
   --font-size-body: 0.875rem;
@@ -40,83 +51,88 @@
   --space-section: 1.5rem;
   --space-card: 1rem;
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
-  --radius-dialog: 1rem;
-  --shadow-card: 0 1px 2px rgba(32, 39, 51, 0.025);
-  --shadow-elevation-lg: 0 18px 48px rgba(11, 11, 11, 0.2);
+  /* Controls (rounded-lg), cards and dialogs follow the theme's radii. */
+  --radius-control: 0.625rem;
+  --radius-card: 1.125rem;
+  --radius-dialog: 1.25rem;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.18);
+  --shadow-elevation-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
   --icon-size-sm: 1rem;
   --icon-size-md: 1.25rem;
 
-  --series-1: #2a78d6; /* blue */
-  --series-2: #eb6834; /* orange */
-  --series-3: #1baf7a; /* aqua */
-  --series-4: #eda100; /* yellow */
-  --series-5: #e87ba4; /* magenta */
-  --series-6: #008300; /* green */
-  --series-7: #4a3aa7; /* violet */
-  --series-8: #e34948; /* red */
-  --series-other: #898781;
+  /* Category/chart series, tuned for dark surfaces. Saved category colors
+   * are the light-era hex presets; lib/categoryColor.ts maps them here. */
+  --series-1: #0a84ff; /* blue */
+  --series-2: #ff9f0a; /* orange */
+  --series-3: #40c8e0; /* aqua */
+  --series-4: #ffd60a; /* yellow */
+  --series-5: #ff6482; /* magenta */
+  --series-6: #30d158; /* green */
+  --series-7: #8e8aff; /* violet */
+  --series-8: #ff5b50; /* red */
+  --series-other: #98989d;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --surface-0: #141820;
-    --surface-1: #1c222c;
-    --surface-2: #272f3c;
-    --surface-accent: #28344b;
-    --text-primary: #f1f3f7;
-    --text-secondary: #bdc6d4;
-    --text-muted: #9ca9ba;
-    --border: rgba(255, 255, 255, 0.1);
-    --gridline: #343e4e;
-    --focus: #93c5fd;
-    --scrim: rgba(0, 0, 0, 0.72);
+:root[data-theme="mono-pro"] {
+  --surface-0: #000000;
+  --surface-1: #0a0a0a;
+  --surface-2: #1c1c1c;
+  --surface-accent: #161616;
+  --wallpaper: none;
+  --text-primary: #ffffff;
+  --text-secondary: #b0b0b0;
+  --text-muted: #8c8c8c;
+  --border: rgba(255, 255, 255, 0.14);
+  --gridline: #262626;
+  --focus: #ffffff;
+  --selected: #ffffff;
+  --on-selected: #000000;
+  --scrim: rgba(0, 0, 0, 0.75);
 
-    --success: #0ca30c;
-    --danger: #e66767;
-    --danger-fill: #b42323;
-    --warning: #fbbf24;
+  --success: #32d74b;
+  --danger: #ff453a;
+  --danger-fill: #c4261d;
+  --warning: #ffd60a;
 
-    --series-1: #3987e5;
-    --series-2: #d95926;
-    --series-3: #199e70;
-    --series-4: #c98500;
-    --series-5: #d55181;
-    --series-6: #008300;
-    --series-7: #9085e9;
-    --series-8: #e66767;
-  }
+  --font-family-sans: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-dialog: 0.75rem;
+  /* Flat: cards are drawn by their border alone. */
+  --shadow-card: none;
+  --shadow-elevation-lg: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 30px 80px rgba(0, 0, 0, 0.9);
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --surface-0: #141820;
-  --surface-1: #1c222c;
-  --surface-2: #272f3c;
-  --surface-accent: #28344b;
-  --text-primary: #f1f3f7;
-  --text-secondary: #bdc6d4;
-  --text-muted: #9ca9ba;
-  --border: rgba(255, 255, 255, 0.1);
-  --gridline: #343e4e;
-  --focus: #93c5fd;
-  --scrim: rgba(0, 0, 0, 0.72);
+:root[data-theme="vibrancy"] {
+  --surface-0: #3b3733;
+  --surface-1: #2b2825;
+  --surface-2: #45403b;
+  --surface-accent: #4d4741;
+  --wallpaper:
+    radial-gradient(60% 60% at 18% 22%, #6f665b 0%, transparent 60%),
+    radial-gradient(55% 55% at 85% 30%, #57524d 0%, transparent 62%),
+    radial-gradient(70% 60% at 60% 100%, #45403a 0%, transparent 65%),
+    linear-gradient(140deg, #4a4540, #2f2c29);
+  --text-primary: #ffffff;
+  --text-secondary: #d6d1cb;
+  --text-muted: #b3aca4;
+  --border: rgba(255, 255, 255, 0.12);
+  --gridline: #48433e;
+  --focus: #ffffff;
+  --selected: #ffffff;
+  --on-selected: #1c1a18;
+  --scrim: rgba(18, 16, 14, 0.6);
 
-  --success: #0ca30c;
-  --danger: #e66767;
-  --danger-fill: #b42323;
-  --warning: #fbbf24;
+  --success: #5be07a;
+  --danger: #ff958a;
+  --danger-fill: #b93228;
+  --warning: #ffd60a;
 
-  --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
-  --series-5: #d55181;
-  --series-6: #008300;
-  --series-7: #9085e9;
-  --series-8: #e66767;
+  --radius-control: 0.875rem;
+  --radius-card: 1.5rem;
+  --radius-dialog: 1.5rem;
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-elevation-lg: 0 30px 70px rgba(0, 0, 0, 0.35);
 }
 
 @theme {
@@ -166,6 +182,11 @@
   --radius-control: var(--radius-control);
   --radius-card: var(--radius-card);
   --radius-dialog: var(--radius-dialog);
+  /* The stock rounded-lg/xl/2xl utilities used across components follow
+   * the active theme too, so no component needs to know about themes. */
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-dialog);
   --shadow-card: var(--shadow-card);
   --shadow-elevation-lg: var(--shadow-elevation-lg);
 }
@@ -187,6 +208,10 @@
 body {
   min-width: 20rem;
   background-color: var(--surface-0);
+  /* The theme's wallpaper, as on the CasaOS dashboard; fixed so it does not
+   * stretch over a long page. */
+  background-image: var(--wallpaper);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: var(--font-size-body);
