@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AppAccessGate } from "./AppAccessGate";
+import { AuthStatusGate } from "./AuthStatusGate";
 import { setLanguage } from "@/lib/i18n";
 
 vi.hoisted(() => {
@@ -21,6 +22,13 @@ const initialOwnerRequired = { ...required, initial_owner_bootstrap_required: tr
 const workspace = { id: "workspace-one", display_name: "Personal", kind: "personal", role: "owner" };
 const session = { user: { id: "test-user", identifier: "test-only", display_name: "Test user" }, csrf_token: "test-only-csrf", workspaces: [workspace], active_workspace: workspace };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+function routedFetch(routes: Record<string, Response>) {
+  return vi.fn((path: string) => Promise.resolve(routes[path]?.clone() ?? reply({}, 404)));
+}
+// Simulates nginx reporting /auth-status.json {"enabled": false}.
+function BasicAuthOff({ children }: { children: React.ReactNode }) {
+  return <AuthStatusGate>{children}</AuthStatusGate>;
+}
 function Finance() { useEffect(() => { finance(); }, []); return <div>FINANCE</div>; }
 async function render(path = "/") {
   container = document.createElement("div");
@@ -47,14 +55,36 @@ it("preserves disabled-mode finance with a discoverable login link", async () =>
   expect(finance).toHaveBeenCalledTimes(1);
   expect(container.querySelector('a[href="/login"]')).not.toBeNull();
 });
-it("disabled login never submits credentials or mounts finance", async () => {
+it("disabled login explains how to enable sign-in instead of a dead credentials form", async () => {
   const fetcher = vi.fn().mockResolvedValue(reply(disabled)); vi.stubGlobal("fetch", fetcher);
   await render("/login");
   expect(container.textContent).toContain("Individual sign-in is not enabled");
-  expect(container.querySelector<HTMLInputElement>('input[type="password"]')?.disabled).toBe(true);
-  await act(async () => { container.querySelector("form")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); });
+  expect(container.textContent).toContain("AURUM_APP_AUTH_REQUIRED=true");
+  expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(container.querySelector("form")).toBeNull();
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(finance).not.toHaveBeenCalled();
+});
+it("never shows the unprotected-instance warning over the account sign-in form", async () => {
+  vi.stubGlobal("fetch", routedFetch({ "/auth-status.json": reply({ enabled: false }), "/api/auth/status": reply(required), "/api/auth/me": reply({}, 401) }));
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  localStorage.removeItem("aurum:noAuthAcknowledged");
+  await act(async () => { root.render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/"]}><BasicAuthOff><AppAccessGate><Finance /></AppAccessGate></BasicAuthOff></MemoryRouter></QueryClientProvider>); });
+  expect(container.textContent).not.toContain("Authentication not configured");
+});
+it("warns about an instance open to everyone in public mode", async () => {
+  vi.stubGlobal("fetch", routedFetch({ "/auth-status.json": reply({ enabled: false }), "/api/auth/status": reply(disabled) }));
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  localStorage.removeItem("aurum:noAuthAcknowledged");
+  await act(async () => { root.render(<QueryClientProvider client={client}><MemoryRouter initialEntries={["/"]}><BasicAuthOff><AppAccessGate><Finance /></AppAccessGate></BasicAuthOff></MemoryRouter></QueryClientProvider>); });
+  expect(container.textContent).toContain("Authentication not configured");
+  expect(finance).toHaveBeenCalledTimes(1);
 });
 it.each([null, {}, { ...disabled, app_auth_required: "false" }, { ...disabled, finance_access_ready: false }])("fails closed for malformed mode %j", async (body) => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(body)));

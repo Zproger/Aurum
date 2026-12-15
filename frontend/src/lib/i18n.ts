@@ -12,7 +12,7 @@ const ru = {
   "entry.checking": "Проверяем доступ…",
   "entry.error": "Не удалось проверить доступ. Финансовые данные не загружаются. Проверьте соединение и совместимость backend с frontend.",
   "entry.retry": "Повторить проверку",
-  "entry.disabled": "Индивидуальный вход не включён. Эта форма не отправляет учётные данные. Внешняя защита Basic Auth настраивается отдельно и использует окно браузера.",
+  "entry.disabled": "Индивидуальный вход по аккаунтам в этом экземпляре не включён, поэтому данные открываются без пароля приложения. Внешняя защита Basic Auth, если она настроена, запрашивает пароль в окне браузера.",
   "entry.blocked": "Финансовое пространство пока закрыто",
   "entry.blockedBody": "Изоляция финансовых данных и первоначальная настройка аккаунтов ещё не завершены. Вход подтверждает только сессию и не открывает финансовые данные.",
   "entry.bootstrap": "Нет аккаунта? Попросите владельца пространства прислать приглашение. Открытой регистрации и сброса пароля здесь нет.",
@@ -184,7 +184,7 @@ const ru = {
   "common.allShort": "Всё",
 
   "auth.noAuthModalTitle": "Авторизация не настроена",
-  "auth.noAuthModalBody": "Этот экземпляр Aurum не защищён паролем — все данные доступны любому, кто до него достучится. Задайте AURUM_BASIC_AUTH_USER и AURUM_BASIC_AUTH_PASSWORD в .env, чтобы включить вход.",
+  "auth.noAuthModalBody": "Этот экземпляр Aurum не защищён паролем — все данные доступны любому, кто до него достучится. Включите вход по аккаунтам (AURUM_APP_AUTH_REQUIRED=true) или задайте AURUM_BASIC_AUTH_USER и AURUM_BASIC_AUTH_PASSWORD в .env.",
   "auth.noAuthModalAccept": "Я понимаю риски и хочу продолжить",
 
   "dashboard.errorLoading": "Не удалось загрузить данные дашборда. Проверьте, что backend запущен.",
@@ -1039,6 +1039,9 @@ const ru = {
   "month.next": "Следующий месяц",
   "common.period": "Период",
   "crypto.overview.view": "Вид графика",
+  "entry.disabledTitle": "Вход не включён",
+  "entry.disabledHowTo": "Чтобы включить вход по аккаунтам, задайте AURUM_APP_AUTH_REQUIRED=true и перезапустите Aurum: при первом входе будет предложено создать владельца. Либо закройте весь экземпляр паролем Basic Auth через AURUM_BASIC_AUTH_USER и AURUM_BASIC_AUTH_PASSWORD.",
+  "entry.disabledLink": "Вход не включён",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -1049,7 +1052,7 @@ const en: Record<keyof typeof ru, string> = {
   "entry.checking": "Checking access…",
   "entry.error": "Could not verify access. Financial data is not loading. Check your connection and backend/frontend compatibility.",
   "entry.retry": "Check again",
-  "entry.disabled": "Individual sign-in is not enabled. This form does not send credentials. The separate Basic Auth perimeter uses the browser's own prompt.",
+  "entry.disabled": "Individual sign-in is not enabled on this instance, so data opens without an app password. The separate Basic Auth perimeter, when configured, asks for a password in the browser's own prompt.",
   "entry.blocked": "Financial space is not open yet",
   "entry.blockedBody": "Financial data isolation and initial account setup are incomplete. Sign-in confirms an identity session only; it does not open financial data.",
   "entry.bootstrap": "No account? Ask a workspace owner to send you an invitation. There is no open registration or password reset here.",
@@ -1221,7 +1224,7 @@ const en: Record<keyof typeof ru, string> = {
   "common.allShort": "All",
 
   "auth.noAuthModalTitle": "Authentication not configured",
-  "auth.noAuthModalBody": "This Aurum instance has no password protection — all data is accessible to anyone who can reach it. Set AURUM_BASIC_AUTH_USER and AURUM_BASIC_AUTH_PASSWORD in .env to enable login.",
+  "auth.noAuthModalBody": "This Aurum instance has no password protection — all data is accessible to anyone who can reach it. Enable account sign-in (AURUM_APP_AUTH_REQUIRED=true) or set AURUM_BASIC_AUTH_USER and AURUM_BASIC_AUTH_PASSWORD in .env.",
   "auth.noAuthModalAccept": "I understand the risk and want to continue",
 
   "dashboard.errorLoading": "Failed to load dashboard data. Check that the backend is running.",
@@ -2072,6 +2075,9 @@ const en: Record<keyof typeof ru, string> = {
   "month.next": "Next month",
   "common.period": "Period",
   "crypto.overview.view": "Chart view",
+  "entry.disabledTitle": "Sign-in is not enabled",
+  "entry.disabledHowTo": "To enable account sign-in, set AURUM_APP_AUTH_REQUIRED=true and restart Aurum: the first visit will offer to create the owner. Or protect the whole instance with Basic Auth via AURUM_BASIC_AUTH_USER and AURUM_BASIC_AUTH_PASSWORD.",
+  "entry.disabledLink": "Sign-in not enabled",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

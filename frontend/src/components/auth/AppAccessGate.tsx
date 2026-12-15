@@ -2,11 +2,13 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "@/lib/i18n";
 import { readAuthStatus, type AppAuthStatus } from "@/lib/appAuth";
-import { AppReturnLink, EntryFrame, entryButton, entryControl } from "./EntryFrame";
+import { AppReturnLink, EntryFrame, entryButton } from "./EntryFrame";
 import { InitialOwnerBootstrap } from "./InitialOwnerBootstrap";
 import { InvitationSignup, takeInvitationFromHash } from "./InvitationSignup";
 import { PasswordResetConfirm, PasswordResetRequest, takeResetTokenFromLocation } from "./PasswordReset";
 import { SessionEntry } from "./SessionEntry";
+import { NoAuthModal } from "./NoAuthModal";
+import { useBasicAuthEnabled } from "./AuthStatusGate";
 import { WorkspaceProvider } from "@/contexts/WorkspaceContext";
 import { setApiSessionContext } from "@/api/client";
 import type { IdentitySession } from "@/lib/authSession";
@@ -15,6 +17,7 @@ export function AppAccessGate({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const basicAuthEnabled = useBasicAuthEnabled();
   const [status, setStatus] = useState<AppAuthStatus | null>(null);
   const [session, setSession] = useState<IdentitySession | null>(null);
   const [failed, setFailed] = useState(false);
@@ -88,23 +91,25 @@ export function AppAccessGate({ children }: { children: ReactNode }) {
       </EntryFrame>
     );
   }
+  // Public mode: neither in-app accounts nor (if known) Basic Auth guard the
+  // data. One consistent story: a non-blocking link to the explanation and,
+  // only when the instance is genuinely open, the one-time risk warning.
   if (!matchPath("/login", location.pathname)) return (
     <>
+      {basicAuthEnabled === false && <NoAuthModal />}
       <nav aria-label={t("entry.title")} className="flex justify-end border-b border-border bg-surface-0 px-5">
-        <Link className="inline-flex min-h-11 items-center text-sm text-text-secondary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus" to="/login">{t("entry.title")}</Link>
+        <Link className="inline-flex min-h-11 items-center text-sm text-text-secondary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-focus" to="/login">{t("entry.disabledLink")}</Link>
       </nav>
       {children}
     </>
   );
+  // /login in public mode explains how to turn sign-in on instead of showing
+  // a disabled credentials form that looks usable but never submits.
   return (
     <EntryFrame>
-      <h2 className="text-xl font-semibold tracking-tight">{t("entry.title")}</h2>
+      <h2 className="text-xl font-semibold tracking-tight">{t("entry.disabledTitle")}</h2>
       <p className="mt-4 text-sm leading-relaxed text-text-secondary">{t("entry.disabled")}</p>
-      <form className="mt-6 space-y-4" onSubmit={(event) => event.preventDefault()}>
-        <label htmlFor="disabled-identifier" className="block text-sm">{t("entry.identifier")}<input id="disabled-identifier" disabled className={`${entryControl} mt-2 w-full`} /></label>
-        <label htmlFor="disabled-password" className="block text-sm">{t("entry.password")}<input id="disabled-password" type="password" disabled className={`${entryControl} mt-2 w-full`} /></label>
-        <button type="submit" disabled className={`${entryButton} w-full`}>{t("entry.signIn")}</button>
-      </form>
+      <p className="mt-3 text-sm leading-relaxed text-text-secondary">{t("entry.disabledHowTo")}</p>
       <AppReturnLink />
     </EntryFrame>
   );
