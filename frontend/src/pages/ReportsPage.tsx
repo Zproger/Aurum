@@ -21,6 +21,7 @@ import { queryDisplayState, type QueryDisplayState } from "@/lib/queryDisplaySta
 import { buildHierarchicalCategories, translateCategoryName } from "@/lib/categoryLabels";
 import type { Transaction } from "@/types";
 import { confirmAction } from "@/lib/confirm";
+import { defaultReportCategoryId } from "@/lib/reportDefaults";
 
 const PAGE_SIZE = 20;
 
@@ -53,16 +54,17 @@ export function ReportsPage() {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (categoryId === null && categories && categories.length > 0) {
-      const firstExpense = categories.find((category) => category.kind === "expense");
-      setCategoryId((firstExpense ?? categories[0]).id);
-    }
-  }, [categories, categoryId]);
-
   const { startDate, endDate } = computeRange(range, customRange);
   const { accountIds } = useAccountFilter();
   const { data: ranking, isLoading: isRankingLoading, isError: isRankingError } = useCategoryRanking("expense", startDate, endDate, accountIds);
+
+  // Default once the ranking is known (or failed): open on the period's top
+  // expense rather than the first category in the list.
+  useEffect(() => {
+    if (categoryId === null && categories && categories.length > 0 && (ranking !== undefined || isRankingError)) {
+      setCategoryId(defaultReportCategoryId(categories, ranking?.items));
+    }
+  }, [categories, categoryId, ranking, isRankingError]);
   const { data: report, isLoading: isReportLoading, isError: isReportError } = useCategorySpendingReport(categoryId, startDate, endDate, accountIds);
   const { data: transactions, isLoading: isTransactionsLoading, isError: isTransactionsError } = useTransactions({
     category_id: categoryId ?? undefined,
