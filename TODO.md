@@ -22,3 +22,26 @@
 - **Problem:** the successful GHCR image workflow emitted GitHub's October 3, 2026 warning that the pinned Docker login, metadata, and build-push actions still target deprecated Node.js 20 and are currently forced onto Node.js 24 runners.
 - **Why it matters:** the workflow succeeds today, but an eventual removal of the compatibility shim could block image publishing and therefore CasaOS recovery/updates.
 - **Suggested direction:** periodically review trusted immutable releases of the three Docker actions that natively support the current GitHub Actions runtime, update all pins together, and re-run the independent workflow review.
+
+## Collapse duplicated dark-theme tokens in index.css
+
+- **Problem:** every color token is declared twice (light `@theme` value and a `.dark` override), so a new token can easily get a light value without a dark one.
+- **Why it matters:** a missed dark override silently ships unreadable contrast in dark mode.
+- **Suggested direction:** move to `light-dark()` once the oldest supported Telegram/Android WebView handles it, or generate both blocks from one table; keep the contrast test in `components/ui/colorContrast.test.ts` covering both themes.
+
+## Split oversized frontend modules
+
+- **Problem:** `lib/i18n.ts`, `TransactionFormModal.tsx` and `CsvImportPage.tsx` have grown into single files that mix unrelated concerns.
+- **Why it matters:** large files make review harder and raise the chance that a change in one flow breaks another.
+- **Suggested direction:** split i18n dictionaries per feature area behind the same `t()` API; extract form sections and import steps into their own components with tests.
+
+## Group the 18-item navigation into sections
+
+- **Problem:** the sidebar lists every page in one flat list.
+- **Why it matters:** related pages (imports, investments, planning) are hard to find, especially in the mobile drawer.
+- **Suggested direction:** group items under short section headings, keep `activeNavItem`/`documentTitle` in `lib/navigation.ts` as the single source, and verify collapsed-sidebar tooltips still work.
+
+## Goal names are truncated by amounts on mobile
+
+- **Problem:** at 375px the goal card header puts the name and the amounts on one row, so longer names are cut off.
+- **Suggested direction:** stack amounts under the name below the `sm` breakpoint and allow the name to wrap to two lines.
