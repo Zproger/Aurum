@@ -136,6 +136,14 @@ export function formatPercent(
   return formatter.format(value / 100);
 }
 
+/** A plain quantity (shares, units) in the current locale, up to 8
+ * decimals and without trailing zeros: "1 234,5" / "1,234.5". */
+export function formatQuantity(value: number | string): string {
+  const number = typeof value === "string" ? Number(value) : value;
+  if (!Number.isFinite(number)) return "—";
+  return new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 8 }).format(number);
+}
+
 /** "Hide balance" masking — wraps an already-formatted amount (currency,
  * quantity, whatever reveals a dollar figure) rather than reformatting it,
  * so call sites don't need a separate hidden-vs-shown branch for every
