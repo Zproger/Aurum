@@ -13,7 +13,7 @@ import { useCrossRate } from "@/hooks/useCrossRate";
 import { useTranslation } from "@/lib/i18n";
 import { CURRENCIES } from "@/lib/currency";
 import { buildHierarchicalCategories, translateCategoryName } from "@/lib/categoryLabels";
-import { formatCurrency } from "@/lib/format";
+import { formatExactCurrency } from "@/lib/format";
 import { divideDecimal, multiplyDecimal } from "@/lib/decimal";
 import type { Tag, Transaction, TransactionInput, TransactionSplitInput, TransactionType } from "@/types";
 import { localIsoDate } from "@/lib/date";
@@ -784,11 +784,11 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
                   <p className={`text-xs ${splitRemainingCents === 0 ? "text-success" : "text-text-muted"}`}>
                     {splitRemainingCents > 0
                       ? t("transactions.form.splitRemainingLabel", {
-                          amount: formatCurrency(splitRemainingCents / 100, accountCurrency),
+                          amount: formatExactCurrency(splitRemainingCents / 100, accountCurrency),
                         })
                       : splitRemainingCents < 0
                         ? t("transactions.form.splitOverAllocatedLabel", {
-                            amount: formatCurrency(Math.abs(splitRemainingCents) / 100, accountCurrency),
+                            amount: formatExactCurrency(Math.abs(splitRemainingCents) / 100, accountCurrency),
                           })
                         : t("transactions.form.splitFullyAllocatedLabel")}
                   </p>

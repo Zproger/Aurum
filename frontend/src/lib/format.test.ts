@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLanguage } from "@/lib/i18n";
 import {
+  currencyFractionDigits,
   formatCryptoAmount,
   formatCurrency,
+  formatExactCurrency,
   formatSignedCurrency,
   formatTransactionDate,
   getIntlLocale,
@@ -151,5 +153,34 @@ describe("pluralizeRu", () => {
     expect(pluralizeRu(5, "актив", "актива", "активов")).toBe("активов");
     expect(pluralizeRu(11, "актив", "актива", "активов")).toBe("активов");
     expect(pluralizeRu(14, "актив", "актива", "активов")).toBe("активов");
+  });
+});
+
+describe("formatExactCurrency", () => {
+  beforeEach(() => setLanguage("en"));
+
+  it("keeps the currency's minor units for fractional amounts", () => {
+    expect(formatExactCurrency(1234.56, "USD")).toBe("$1,234.56");
+    expect(formatExactCurrency("1234.5", "USD")).toBe("$1,234.50");
+  });
+
+  it("stays compact for whole amounts", () => {
+    expect(formatExactCurrency(1000, "USD")).toBe("$1,000");
+  });
+
+  it("follows currencies without minor units", () => {
+    expect(currencyFractionDigits("JPY")).toBe(0);
+    expect(formatExactCurrency(1234.56, "JPY")).toBe("¥1,235");
+  });
+});
+
+describe("formatSignedCurrency", () => {
+  beforeEach(() => setLanguage("en"));
+
+  it("signs gains and losses but never zero", () => {
+    expect(formatSignedCurrency(5, "USD")).toBe("+$5");
+    expect(formatSignedCurrency(-5, "USD")).toBe("-$5");
+    expect(formatSignedCurrency(0, "USD")).toBe("$0");
+    expect(formatSignedCurrency(0.2, "USD")).toBe("$0");
   });
 });

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatCurrency, formatTransactionDate } from "@/lib/format";
+import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
 import { useTransactions } from "@/hooks/useTransactions";
@@ -75,7 +75,7 @@ export function RecentTransactionsCard({ year, month, accountIds }: RecentTransa
                     }`}
                   >
                     {isTransfer ? "" : isExpense ? "-" : "+"}
-                    {formatCurrency(tx.amount, tx.account.currency)}
+                    {formatExactCurrency(tx.amount, tx.account.currency)}
                   </span>
                 </li>
               );

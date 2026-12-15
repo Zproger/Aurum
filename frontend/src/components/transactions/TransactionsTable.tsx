@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowLeftRight, CalendarSearch, Pencil, SquareDivide, StickyNote, Trash2 } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatCurrency, formatTransactionDate } from "@/lib/format";
+import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { categoryPath, translateCategoryName } from "@/lib/categoryLabels";
 import { useCategories } from "@/hooks/useCategories";
@@ -73,16 +73,16 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
                   isTransfer ? "text-text-muted" : isExpense ? "text-text-primary" : "text-success"
                 }`}>
                   {isTransfer ? "" : isExpense ? "-" : "+"}
-                  {formatCurrency(tx.amount, tx.account.currency)}
+                  {formatExactCurrency(tx.amount, tx.account.currency)}
                   {isTransfer && tx.transfer_amount && destinationAccount
-                    ? ` → ${formatCurrency(tx.transfer_amount, destinationAccount.currency)}`
+                    ? ` → ${formatExactCurrency(tx.transfer_amount, destinationAccount.currency)}`
                     : ""}
                 </span>
                 {tx.currency.toUpperCase() !== tx.account.currency.toUpperCase() && (
                   <span className="text-[11px] text-text-muted">{t("transactions.originalAmount", { amount: tx.transaction_amount, currency: tx.currency })}</span>
                 )}
                 {tx.base_amount_kzt && tx.account.currency.toUpperCase() !== "KZT" && (
-                  <span className="text-[11px] text-text-muted">≈ {formatCurrency(tx.base_amount_kzt, "KZT")}</span>
+                  <span className="text-[11px] text-text-muted">≈ {formatExactCurrency(tx.base_amount_kzt, "KZT")}</span>
                 )}
               </span>
 

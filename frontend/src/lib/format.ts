@@ -16,21 +16,57 @@ export function getIntlLocale(language: Language = getLanguage()): string {
  * EUR, RUB, ...) exactly as compact as plain "symbol" already renders them
  * — unlike currencyDisplay: "code", which would fix CNY/HKD but turn every
  * other currency's "$1,234"/"1 234 ₽" into "USD 1,234"/"1 234 RUB". */
-function createCurrencyFormatter(currency: string, maximumFractionDigits: number): Intl.NumberFormat {
-  return new Intl.NumberFormat(getIntlLocale(), {
-    style: "currency",
-    currency,
-    currencyDisplay: "narrowSymbol",
-    maximumFractionDigits,
-  });
+interface CurrencyFormatOptions {
+  maximumFractionDigits: number;
+  minimumFractionDigits?: number;
+  signDisplay?: Intl.NumberFormatOptions["signDisplay"];
+}
+
+// Intl.NumberFormat construction is comparatively expensive and money
+// helpers run for every row of long tables, so formatters are cached per
+// locale + currency + options.
+const formatterCache = new Map<string, Intl.NumberFormat>();
+
+function createCurrencyFormatter(currency: string, options: CurrencyFormatOptions): Intl.NumberFormat {
+  const locale = getIntlLocale();
+  const key = `${locale}|${currency}|${options.minimumFractionDigits ?? ""}|${options.maximumFractionDigits}|${options.signDisplay ?? ""}`;
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      ...options,
+    });
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
+
+/** Minor-unit digits of a currency per ISO 4217 as Intl knows them (2 for
+ * USD/KZT, 0 for JPY, 3 for KWD). */
+export function currencyFractionDigits(currency: string): number {
+  return new Intl.NumberFormat("en-US", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
 // `currency` defaults to the app's primary currency setting (Settings page)
 // — call sites only need to pass it explicitly when formatting a value known
 // to be in a *different* currency than that setting.
+// Rounds to whole units: meant for aggregates (KPI tiles, totals, charts),
+// where kopecks/cents are noise. Individual records use formatExactCurrency.
 export function formatCurrency(amount: number | string, currency: string = getCurrency()): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
-  return createCurrencyFormatter(currency, 0).format(value);
+  return createCurrencyFormatter(currency, { maximumFractionDigits: 0 }).format(value);
+}
+
+/** A single record's amount (transaction row, recurring item, form hint):
+ * keeps the currency's own minor units so 1 234,56 is not shown as 1 235.
+ * Whole amounts stay compact ("1 000 ₸", not "1 000,00 ₸"). */
+export function formatExactCurrency(amount: number | string, currency: string = getCurrency()): string {
+  const value = typeof amount === "string" ? Number(amount) : amount;
+  const digits = currencyFractionDigits(currency);
+  const minimumFractionDigits = Number.isInteger(value) ? 0 : digits;
+  return createCurrencyFormatter(currency, { minimumFractionDigits, maximumFractionDigits: digits }).format(value);
 }
 
 /** Same currency formatting as formatCurrency, but scales decimal precision
@@ -53,7 +89,7 @@ export function formatCryptoAmount(amount: number | string, currency: string = g
         // that — e.g. 0.000000006894 has 8 leading zeros, so this shows
         // 12 decimal places, landing exactly on "6894" and nothing more.
         Math.min(20, Math.max(0, -Math.floor(Math.log10(abs)) - 1) + 4);
-  return createCurrencyFormatter(currency, maximumFractionDigits).format(value);
+  return createCurrencyFormatter(currency, { maximumFractionDigits }).format(value);
 }
 
 /** A backend aggregate already converted into `currency` (the response's own
@@ -67,10 +103,12 @@ export function formatSignedReportingAmount(amount: string | number | null | und
   return amount === null || amount === undefined ? "—" : formatSignedCurrency(amount, currency);
 }
 
+// "exceptZero" puts "+" on gains and leaves zero unsigned — including a value
+// that only rounds to zero, which a manual `value > 0 ? "+"` prefix turned
+// into "+0".
 export function formatSignedCurrency(amount: number | string, currency: string = getCurrency()): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${formatCurrency(value, currency)}`;
+  return createCurrencyFormatter(currency, { maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(value);
 }
 
 /** "Hide balance" masking — wraps an already-formatted amount (currency,
