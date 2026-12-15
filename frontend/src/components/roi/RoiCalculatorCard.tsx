@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input, Label } from "@/components/ui/Input";
 import { useTranslation } from "@/lib/i18n";
-import { formatPercent } from "@/lib/format";
+import { formatCurrency, formatPercent, formatQuantity } from "@/lib/format";
+import { Button } from "@/components/ui/Button";
+import { ROI_EXAMPLE, roiFigures } from "@/lib/roi";
 
 interface RoiCalculatorCardProps {
   investment: string;
@@ -10,6 +12,8 @@ interface RoiCalculatorCardProps {
   onMonthlyIncomeChange: (value: string) => void;
   annualRoiPercent: number | null;
   paybackYears: number | null;
+  /** Fills the form with the worked example shown while it is empty. */
+  onUseExample?: () => void;
 }
 
 /** Quick "is this a good deal" check — purchase price + expected monthly
@@ -27,8 +31,10 @@ export function RoiCalculatorCard({
   onMonthlyIncomeChange,
   annualRoiPercent,
   paybackYears,
+  onUseExample,
 }: RoiCalculatorCardProps) {
   const { t } = useTranslation();
+  const example = roiFigures(ROI_EXAMPLE.investment, ROI_EXAMPLE.monthlyIncome);
 
   return (
     <Card>
@@ -63,7 +69,21 @@ export function RoiCalculatorCard({
         </div>
 
         {annualRoiPercent === null ? (
-          <p className="text-xs text-text-muted">{t("roi.calculator.hint")}</p>
+          <div className="space-y-2">
+            <p className="text-xs text-text-muted">{t("roi.calculator.hint")}</p>
+            {/* A worked example so the empty calculator still shows what it answers. */}
+            <p className="rounded-lg bg-surface-2 p-3 text-sm text-text-secondary">
+              {t("roi.calculator.example", {
+                investment: formatCurrency(ROI_EXAMPLE.investment),
+                income: formatCurrency(ROI_EXAMPLE.monthlyIncome),
+                percent: formatPercent(example.annualRoiPercent ?? 0),
+                years: formatQuantity((example.paybackYears ?? 0).toFixed(1)),
+              })}
+            </p>
+            {onUseExample && (
+              <Button type="button" variant="secondary" onClick={onUseExample}>{t("roi.calculator.useExample")}</Button>
+            )}
+          </div>
         ) : (
           <div className="rounded-lg bg-surface-2 p-3.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-text-muted">
@@ -77,7 +97,7 @@ export function RoiCalculatorCard({
             </p>
             <p className="mt-1 text-xs text-text-muted">
               {paybackYears !== null
-                ? t("roi.calculator.payback", { years: paybackYears.toFixed(1) })
+                ? t("roi.calculator.payback", { years: formatQuantity(paybackYears.toFixed(1)) })
                 : t("roi.calculator.noPayback")}
             </p>
           </div>

@@ -1072,6 +1072,8 @@ const ru = {
   "investments.history": "История операций",
   "investments.deleteConfirm": "Удалить операцию «{{text}}» от {{date}}? Связанная денежная операция тоже будет удалена.",
   "investments.saveError": "Не удалось сохранить. Проверьте поля и повторите.",
+  "roi.calculator.example": "Пример: {{investment}} вложений и {{income}} дохода в месяц дают {{percent}} в год и окупаются примерно за {{years}} лет.",
+  "roi.calculator.useExample": "Подставить пример",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2138,6 +2140,8 @@ const en: Record<keyof typeof ru, string> = {
   "investments.history": "Operation history",
   "investments.deleteConfirm": "Delete “{{text}}” from {{date}}? The linked cash transaction is deleted too.",
   "investments.saveError": "Could not save. Check the fields and try again.",
+  "roi.calculator.example": "Example: {{investment}} invested with {{income}} monthly income yields {{percent}} a year and pays back in about {{years}} years.",
+  "roi.calculator.useExample": "Use this example",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };
