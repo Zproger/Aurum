@@ -43,7 +43,7 @@ export function CategoriesPage() {
   }
 
   async function handleDelete(category: Category) {
-    if (!await confirmAction({ message: t("category.confirmDelete", { name: category.name }), tone: "danger" })) return;
+    if (!await confirmAction({ message: t("category.confirmDelete", { name: translateCategoryName(category.name) }), tone: "danger" })) return;
     try {
       await deleteCategory.mutateAsync(category.id);
     } catch {
