@@ -11,11 +11,15 @@ import { useTranslation } from "@/lib/i18n";
  * CSP's connect-src stays 'self') and nothing leaves the browser. pdf.js runs
  * in a same-origin worker and pdf.js 6 no longer uses eval, so script-src stays strict.
  */
-export function PdfPreview({ file }: { file: File }) {
+export function PdfPreview({ file, startPage = 1 }: { file: File; startPage?: number }) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [pageCount, setPageCount] = useState(0);
+  // Pages before `startPage` (a cover with owner details and period totals)
+  // stay hidden until the user asks for them.
+  const [showAll, setShowAll] = useState(false);
+  const first = showAll ? 1 : startPage;
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +43,8 @@ export function PdfPreview({ file }: { file: File }) {
       // capped so a long statement does not allocate huge canvases.
       const width = Math.max(container.clientWidth, 600);
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      for (let number = 1; number <= pdf.numPages; number += 1) {
+      const from = Math.min(Math.max(first, 1), pdf.numPages);
+      for (let number = from; number <= pdf.numPages; number += 1) {
         const page = await pdf.getPage(number);
         if (cancelled) return;
         const base = page.getViewport({ scale: 1 });
@@ -52,8 +57,8 @@ export function PdfPreview({ file }: { file: File }) {
         canvas.setAttribute("role", "img");
         container.append(canvas);
         await page.render({ canvas, viewport }).promise;
-        // The first page is enough to stop showing the spinner.
-        if (number === 1 && !cancelled) setState("ready");
+        // The first shown page is enough to stop showing the spinner.
+        if (number === from && !cancelled) setState("ready");
       }
     })().catch(() => {
       if (!cancelled) setState("error");
@@ -63,14 +68,26 @@ export function PdfPreview({ file }: { file: File }) {
       cancelled = true;
       void destroy?.();
     };
-  }, [file, t]);
+  }, [file, first, t]);
 
   return (
     <div className="flex min-h-[360px] flex-1 flex-col overflow-auto p-3" data-testid="statement-document">
       {state === "loading" && <p className="py-8 text-center text-sm text-text-muted" role="status">{t("common.loading")}</p>}
       {state === "error" && <p className="py-8 text-center text-sm text-danger" role="alert">{t("statementImport.pdfError")}</p>}
       {state === "ready" && pageCount > 1 && (
-        <p className="mb-2 text-xs text-text-muted">{t("statementImport.pdfPages", { total: pageCount })}</p>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+          <p>{t("statementImport.pdfPages", { total: pageCount })}</p>
+          {startPage > 1 && startPage <= pageCount && (
+            <button
+              type="button"
+              className="min-h-9 rounded-lg px-2 font-medium text-text-secondary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              aria-pressed={showAll}
+              onClick={() => setShowAll((value) => !value)}
+            >
+              {showAll ? t("statementImport.pdfHideCover") : t("statementImport.pdfShowCover", { count: startPage - 1 })}
+            </button>
+          )}
+        </div>
       )}
       <div ref={containerRef} className="grid gap-3" />
     </div>

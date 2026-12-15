@@ -21,7 +21,9 @@ vi.mock("@/hooks/useAccounts", () => ({
 
 vi.mock("@/hooks/useCategories", () => ({ useCategories: () => ({ data: [] }) }));
 vi.mock("@/components/statements/PdfPreview", () => ({
-  PdfPreview: ({ file }: { file: File }) => <div data-testid="statement-document" data-file={file.name} />,
+  PdfPreview: ({ file, startPage }: { file: File; startPage?: number }) => (
+    <div data-testid="statement-document" data-file={file.name} data-start={startPage} />
+  ),
 }));
 
 async function screenPdfPreview(container: HTMLElement): Promise<string | null> {
@@ -172,20 +174,25 @@ describe("StatementImportPage document review", () => {
     unmount(root, container);
   });
 
-  it("renders a desktop split, accessible document toggle, mobile tabs, and mobile review cards", async () => {
+  it("renders a desktop split, accessible document toggle, mobile tabs, and a compact row list", async () => {
     setLanguage("en");
     const { container, root } = renderPage();
     await upload(container, new File(["pdf"], "sample.pdf", { type: "application/pdf" }));
 
     const layout = container.querySelector('[data-testid="statement-review-layout"]');
     expect(layout?.className).toContain("lg:grid-cols");
-    const table = container.querySelector('[data-testid="statement-review-table"]');
-    const cards = container.querySelector('[data-testid="statement-review-cards"]');
-    expect(table?.className).toContain("hidden");
-    expect(cards?.className).not.toContain("lg:hidden");
+    // One list for every width: one line per operation, details on demand.
+    const list = container.querySelector('[data-testid="statement-review-list"]');
+    expect(list?.querySelectorAll('[data-testid="statement-review-row"]')).toHaveLength(1);
+    expect(container.querySelector('[data-testid="statement-review-summary"]')?.textContent).toContain("1 of 1 to import");
+    expect(container.querySelector('[data-testid="statement-row-editor"]')).toBeNull();
 
-    const mobileCard = container.querySelector('[data-testid="statement-review-card"]');
-    const linkedLabels = mobileCard?.querySelectorAll<HTMLLabelElement>("label[for]") ?? [];
+    const expand = container.querySelector<HTMLButtonElement>('[data-testid="statement-review-row"] button[aria-expanded]');
+    expect(expand?.getAttribute("aria-expanded")).toBe("false");
+    act(() => expand?.click());
+    expect(expand?.getAttribute("aria-expanded")).toBe("true");
+    const editor = container.querySelector('[data-testid="statement-row-editor"]');
+    const linkedLabels = editor?.querySelectorAll<HTMLLabelElement>("label[for]") ?? [];
     expect(linkedLabels).toHaveLength(8);
     for (const label of linkedLabels) {
       expect(container.querySelector(`[id="${label.htmlFor}"]`)).not.toBeNull();
@@ -210,8 +217,21 @@ describe("StatementImportPage document review", () => {
     expect(toggle?.getAttribute("aria-expanded")).toBe("true");
     act(() => toggle?.click());
     expect(toggle?.getAttribute("aria-expanded")).toBe("false");
-    expect(table?.className).toContain("lg:block");
-    expect(cards?.className).toContain("lg:hidden");
+    expect(layout?.className).toContain("lg:grid-cols-1");
+
+    unmount(root, container);
+  });
+
+  it("starts the PDF preview at the first page with operations, past a cover page", async () => {
+    setLanguage("en");
+    vi.mocked(previewStatement).mockResolvedValue(
+      preview({ rows: [row({ source_row: "page 3, operation 2" }), row({ source_row: "page 2, operation 1" })] })
+    );
+    const { container, root } = renderPage();
+    await upload(container, new File(["pdf"], "sample.pdf", { type: "application/pdf" }));
+
+    expect(await screenPdfPreview(container)).toBe("sample.pdf");
+    expect(container.querySelector('[data-testid="statement-document"]')?.getAttribute("data-start")).toBe("2");
 
     unmount(root, container);
   });
@@ -246,10 +266,10 @@ describe("StatementImportPage document review", () => {
     await upload(container, new File(["pdf"], "sample.pdf", { type: "application/pdf" }));
 
     expect(container.textContent).toContain("already left the balance");
-    const checkbox = container.querySelector<HTMLInputElement>('[data-testid="statement-review-cards"] input[type="checkbox"]')!;
+    const checkbox = container.querySelector<HTMLInputElement>('[data-testid="statement-review-list"] input[type="checkbox"]')!;
     expect(checkbox.checked).toBe(true);
     await act(async () => { checkbox.click(); });
-    expect(container.querySelector<HTMLInputElement>('[data-testid="statement-review-cards"] input[type="checkbox"]')!.checked).toBe(false);
+    expect(container.querySelector<HTMLInputElement>('[data-testid="statement-review-list"] input[type="checkbox"]')!.checked).toBe(false);
 
     unmount(root, container);
   });

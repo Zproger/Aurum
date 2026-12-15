@@ -1,9 +1,12 @@
-import { Eye, EyeOff, FileText } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { AlertTriangle, ChevronDown, Eye, EyeOff, FileText } from "lucide-react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select } from "@/components/ui/Input";
 import type { LocalStatementDocument } from "@/hooks/useLocalStatementDocument";
 import { translateCategoryName } from "@/lib/categoryLabels";
+import { formatExactCurrency, formatTransactionDate } from "@/lib/format";
+import { firstOperationPage, summarizeStatementRows, type StatementRowFilter } from "@/lib/statementReview";
+import { cn } from "@/lib/utils";
 import type { TranslationKey } from "@/lib/i18n";
 import type { Category, StatementPreview, StatementRow, TransactionType } from "@/types";
 import { Tabs } from "@/components/ui/Tabs";
@@ -46,64 +49,66 @@ type RowEditorProps = {
   categories: Category[];
   currencyOptions: string[];
   index: number;
-  language: "ru" | "en";
-  mobile: boolean;
-  preview: StatementPreview;
   row: StatementRow;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   updateAccountAmount: (index: number, amount: string) => void;
   updateRow: (index: number, patch: Partial<StatementRow>) => void;
 };
 
-function RowEditor({
-  categories,
-  currencyOptions,
-  index,
-  language,
-  mobile,
-  preview,
-  row,
-  t,
-  updateAccountAmount,
-  updateRow,
-}: RowEditorProps) {
-  const fieldClass = mobile ? "min-w-0" : "min-w-[118px]";
-  const controlClass = mobile ? "min-h-11" : "";
-  const labelClass = mobile ? "" : "sr-only";
-  const fieldId = (field: string) => `statement-row-${mobile ? "mobile" : "desktop"}-${index}-${field}`;
-  const wrapperClass = mobile
-    ? "grid gap-3 rounded-xl border border-border bg-surface-1 p-4"
-    : "grid min-w-[1180px] grid-cols-[130px_minmax(190px,1.6fr)_130px_120px_130px_120px_130px_minmax(170px,1fr)_170px] gap-2 border-t border-border p-2 align-top";
+/** A row is either decided by the parser or left to the user: OCR scans need
+ * every row confirmed, and a held card amount is the user's call. */
+function canToggle(preview: StatementPreview, row: StatementRow) {
+  return preview.requires_row_confirmation || row.warning === BLOCKED_WARNING;
+}
+
+function categoryOptions(categories: Category[], row: StatementRow) {
+  return categories.filter((category) => category.kind === (row.type === "income" ? "income" : "expense"));
+}
+
+/** Every field of one row, opened on demand from the compact list. Labels are
+ * always visible here (one row at a time), and the grid reflows from one
+ * column on phones to three on wide screens. */
+function RowEditor({ categories, currencyOptions, index, row, t, updateAccountAmount, updateRow }: RowEditorProps) {
+  const fieldId = (field: string) => `statement-row-${index}-${field}`;
 
   return (
-    <div className={wrapperClass} data-testid={mobile ? "statement-review-card" : undefined}>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("date")}>{t("transactions.form.dateLabel")}</Label>
+    <div className="grid grid-cols-2 gap-3 border-t border-border bg-surface-2 p-3 xl:grid-cols-4" data-testid="statement-row-editor">
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("date")}>{t("transactions.form.dateLabel")}</Label>
         <Input
           id={fieldId("date")}
-          className={controlClass}
           type="date"
           value={row.date}
           disabled={!row.importable}
           onChange={(event) => updateRow(index, { date: event.target.value })}
         />
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("description")}>{t("statementImport.operation")}</Label>
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("type")}>{t("statementImport.type")}</Label>
+        <Select
+          id={fieldId("type")}
+          value={row.type}
+          disabled={!row.importable}
+          onChange={(event) => updateRow(index, { type: event.target.value as TransactionType, category_id: null })}
+        >
+          <option value="income">{t("transactions.form.typeIncome")}</option>
+          <option value="expense">{t("transactions.form.typeExpense")}</option>
+        </Select>
+      </div>
+      <div className="col-span-2 min-w-0">
+        <Label htmlFor={fieldId("description")}>{t("statementImport.operation")}</Label>
         <Input
           id={fieldId("description")}
-          className={controlClass}
           value={row.description}
           disabled={!row.importable}
           onChange={(event) => updateRow(index, { description: event.target.value })}
         />
         {row.security_symbol && <span className="mt-1 block text-xs text-text-muted">{row.security_symbol}</span>}
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("amount")}>{t("transactions.form.amountLabel")}</Label>
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("amount")}>{t("transactions.form.amountLabel")}</Label>
         <Input
           id={fieldId("amount")}
-          className={controlClass}
           type="number"
           step="0.01"
           min="0.01"
@@ -112,11 +117,10 @@ function RowEditor({
           onChange={(event) => updateAccountAmount(index, event.target.value)}
         />
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("account-currency")}>{t("statementImport.accountCurrency")}</Label>
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("account-currency")}>{t("statementImport.accountCurrency")}</Label>
         <Select
           id={fieldId("account-currency")}
-          className={controlClass}
           value={row.account_currency.toUpperCase()}
           disabled={!row.importable}
           onChange={(event) =>
@@ -131,11 +135,10 @@ function RowEditor({
           ))}
         </Select>
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("transaction-amount")}>{t("statementImport.transactionAmount")}</Label>
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("transaction-amount")}>{t("statementImport.transactionAmount")}</Label>
         <Input
           id={fieldId("transaction-amount")}
-          className={controlClass}
           type="number"
           step="0.01"
           min="0.01"
@@ -144,11 +147,10 @@ function RowEditor({
           onChange={(event) => updateRow(index, { transaction_amount: event.target.value })}
         />
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("transaction-currency")}>{t("statementImport.transactionCurrency")}</Label>
+      <div className="min-w-0">
+        <Label htmlFor={fieldId("transaction-currency")}>{t("statementImport.transactionCurrency")}</Label>
         <Select
           id={fieldId("transaction-currency")}
-          className={controlClass}
           value={row.currency.toUpperCase()}
           disabled={!row.importable}
           onChange={(event) =>
@@ -163,65 +165,119 @@ function RowEditor({
           ))}
         </Select>
       </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("type")}>{t("statementImport.type")}</Label>
-        <Select
-          id={fieldId("type")}
-          className={controlClass}
-          value={row.type}
-          disabled={!row.importable}
-          onChange={(event) => updateRow(index, { type: event.target.value as TransactionType, category_id: null })}
-        >
-          <option value="income">{t("transactions.form.typeIncome")}</option>
-          <option value="expense">{t("transactions.form.typeExpense")}</option>
-        </Select>
-      </div>
-      <div className={fieldClass}>
-        <Label className={labelClass} htmlFor={fieldId("category")}>{t("statementImport.category")}</Label>
+      <div className="col-span-2 min-w-0">
+        <Label htmlFor={fieldId("category")}>{t("statementImport.category")}</Label>
         <Select
           id={fieldId("category")}
-          className={controlClass}
           value={row.category_id ?? ""}
           disabled={!row.importable}
           onChange={(event) => updateRow(index, { category_id: event.target.value ? Number(event.target.value) : null })}
         >
           <option value="">{t("transactions.form.noCategory")}</option>
-          {categories
-            .filter((category) => category.kind === (row.type === "income" ? "income" : "expense"))
-            .map((category) => (
-              <option key={category.id} value={category.id}>{translateCategoryName(category.name)}</option>
-            ))}
+          {categoryOptions(categories, row).map((category) => (
+            <option key={category.id} value={category.id}>{translateCategoryName(category.name)}</option>
+          ))}
         </Select>
-        {row.matched_rule && (
-          <span className="mt-1 block text-xs text-text-muted">
-            {t("statementImport.matchedRule", { name: row.matched_rule })}
-          </span>
-        )}
       </div>
-      <div className={`${fieldClass} text-xs ${row.importable ? "text-success" : "text-warning"}`}>
-        <span className={`block font-medium ${labelClass}`}>{t("statementImport.status")}</span>
-        {preview.requires_row_confirmation || row.warning === BLOCKED_WARNING ? (
-          <label className="flex min-h-11 cursor-pointer items-start gap-2 py-2">
-            <input
-              className="h-5 w-5 shrink-0"
-              type="checkbox"
-              checked={row.importable}
-              onChange={(event) => updateRow(index, { importable: event.target.checked })}
-            />
-            <span>
-              {t("statementImport.includeRow")}
-              {row.warning && (
-                <span className="mt-1 block text-warning">{localizedWarning(row.warning, language, t)}</span>
-              )}
-            </span>
-          </label>
-        ) : row.importable ? (
-          t("statementImport.ready")
-        ) : (
-          localizedWarning(row.warning ?? "", language, t)
-        )}
-      </div>
+
     </div>
+  );
+}
+
+type RowItemProps = RowEditorProps & {
+  expanded: boolean;
+  language: "ru" | "en";
+  onToggleExpanded: () => void;
+  preview: StatementPreview;
+};
+
+/** One compact line per operation — include toggle, date and description,
+ * category, signed amount — so a 40-row statement fits on a screen or two.
+ * Everything else opens below the line on demand. */
+function RowItem(props: RowItemProps) {
+  const { categories, expanded, index, language, onToggleExpanded, preview, row, t, updateRow } = props;
+  const toggleable = canToggle(preview, row);
+  const sign = row.type === "income" ? "+" : "−";
+  const foreign = row.currency.toUpperCase() !== row.account_currency.toUpperCase();
+  const category = categories.find((item) => item.id === row.category_id);
+  const warning = row.warning ? localizedWarning(row.warning, language, t) : null;
+  const editorId = `statement-row-${index}-editor`;
+
+  return (
+    <li className={cn("min-w-0", !row.importable && "bg-surface-2/40")} data-testid="statement-review-row">
+      <div className="flex min-w-0 items-center gap-3 px-3 py-2">
+        {toggleable ? (
+          <input
+            type="checkbox"
+            className="size-5 shrink-0 accent-[var(--selected)]"
+            checked={row.importable}
+            aria-label={t("statementImport.includeRowNamed", { name: row.description })}
+            onChange={(event) => updateRow(index, { importable: event.target.checked })}
+          />
+        ) : (
+          <span
+            className={cn("size-2.5 shrink-0 rounded-full", row.importable ? "bg-success" : "bg-warning")}
+            title={row.importable ? t("statementImport.ready") : warning ?? undefined}
+            aria-hidden="true"
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          {/* Two lines on phones, where the line is narrow; one on wider screens. */}
+          <p className={cn("line-clamp-2 break-words text-sm font-medium sm:line-clamp-1", row.importable ? "text-text-primary" : "text-text-muted")}>
+            {row.description}
+          </p>
+          <p className="flex min-w-0 items-center gap-1 text-caption text-text-muted">
+            <span className="shrink-0">{formatTransactionDate(row.date)}</span>
+            {/* Category is a select on wider screens; on phones its name sits here. */}
+            <span className="truncate sm:hidden">· {category ? translateCategoryName(category.name) : t("transactions.form.noCategory")}</span>
+            {warning && (
+              <span className="flex min-w-0 items-center gap-1 text-warning">
+                · <AlertTriangle size={12} aria-hidden="true" className="shrink-0" />
+                <span className="truncate">{warning}</span>
+              </span>
+            )}
+          </p>
+        </div>
+        <Select
+          aria-label={t("statementImport.categoryFor", { name: row.description })}
+          className="hidden !h-9 w-44 shrink-0 !text-xs sm:block"
+          value={row.category_id ?? ""}
+          disabled={!row.importable}
+          onChange={(event) => updateRow(index, { category_id: event.target.value ? Number(event.target.value) : null })}
+        >
+          <option value="">{t("transactions.form.noCategory")}</option>
+          {categoryOptions(categories, row).map((item) => (
+            <option key={item.id} value={item.id}>{translateCategoryName(item.name)}</option>
+          ))}
+        </Select>
+        {/* Fixed width keeps the category column aligned row to row. */}
+        <div className="shrink-0 text-right sm:w-32">
+          <p className={cn("text-sm font-semibold tabular-nums", row.type === "income" ? "text-success" : "text-text-primary")}>
+            {sign}{formatExactCurrency(row.amount, row.account_currency.toUpperCase())}
+          </p>
+          {foreign && (
+            <p className="text-caption tabular-nums text-text-muted">
+              {formatExactCurrency(row.transaction_amount, row.currency.toUpperCase())}
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className="-mr-1 flex size-9 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          aria-expanded={expanded}
+          aria-controls={editorId}
+          aria-label={t("statementImport.editRow", { name: row.description })}
+          onClick={onToggleExpanded}
+        >
+          <ChevronDown size={18} aria-hidden="true" className={cn("transition-transform", expanded && "rotate-180")} />
+        </button>
+      </div>
+      {expanded && (
+        <div id={editorId}>
+          <RowEditor {...props} />
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -239,8 +295,9 @@ type StatementReviewProps = {
 
 function DocumentPanel({
   document,
+  startPage,
   t,
-}: Pick<StatementReviewProps, "document" | "t">) {
+}: Pick<StatementReviewProps, "document" | "t"> & { startPage: number }) {
   return (
     <div className="flex min-h-[360px] flex-col overflow-hidden rounded-xl border border-border bg-surface-2">
       <div className="flex items-center gap-2 border-b border-border p-3 text-sm font-medium">
@@ -252,7 +309,7 @@ function DocumentPanel({
       ) : document.kind === "pdf" ? (
         <>
           <Suspense fallback={<p className="p-4 text-sm text-text-muted" role="status">{t("common.loading")}</p>}>
-            <PdfPreview file={document.file} />
+            <PdfPreview file={document.file} startPage={startPage} />
           </Suspense>
           <a
             className="m-3 inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-surface-1"
@@ -301,8 +358,28 @@ export function StatementReview({
 }: StatementReviewProps) {
   const [mobileTab, setMobileTab] = useState<"transactions" | "document">("transactions");
   const [documentVisible, setDocumentVisible] = useState(true);
+  const [filter, setFilter] = useState<StatementRowFilter>("all");
+  const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
 
+  const summary = useMemo(() => summarizeStatementRows(rows, (row) => canToggle(preview, row)), [rows, preview]);
+  const visible = filter === "attention" ? summary.attention : rows.map((_, index) => index);
   const rowProps = { categories, currencyOptions, language, preview, t, updateAccountAmount, updateRow };
+  const currency = rows[0]?.account_currency.toUpperCase() ?? "KZT";
+  // From the parser's rows, not the edited ones: page numbers never change.
+  const startPage = useMemo(() => firstOperationPage(preview.rows), [preview.rows]);
+
+  function toggleExpanded(index: number) {
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }
+
+  function setAll(importable: boolean) {
+    for (const index of summary.toggleable) updateRow(index, { importable });
+  }
 
   return (
     <>
@@ -338,49 +415,68 @@ export function StatementReview({
       />
 
       <div
-        className={`grid w-full min-w-0 max-w-full gap-4 ${documentVisible ? "lg:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]" : "lg:grid-cols-1"}`}
+        className={`grid w-full min-w-0 max-w-full items-start gap-4 ${documentVisible ? "lg:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]" : "lg:grid-cols-1"}`}
         data-testid="statement-review-layout"
       >
         <section
           id="statement-transactions-panel"
-          className={`min-w-0 overflow-x-hidden ${mobileTab === "document" ? "hidden lg:block" : ""}`}
+          className={`min-w-0 overflow-x-hidden rounded-xl border border-border bg-surface-1 ${mobileTab === "document" ? "hidden lg:block" : ""}`}
           style={{ contain: "inline-size paint" }}
           role="tabpanel"
           aria-labelledby="statement-transactions-tab"
         >
-          <div
-            className={`${documentVisible ? "hidden" : "hidden lg:block"} w-full min-w-0 max-w-full max-h-[65vh] overflow-auto rounded-lg border border-border`}
-            data-testid="statement-review-table"
-          >
-            <div className="sticky top-0 grid min-w-[1180px] grid-cols-[130px_minmax(190px,1.6fr)_130px_120px_130px_120px_130px_minmax(170px,1fr)_170px] gap-2 bg-surface-2 p-2 text-left text-xs text-text-muted">
-              <span>{t("transactions.form.dateLabel")}</span>
-              <span>{t("statementImport.operation")}</span>
-              <span>{t("transactions.form.amountLabel")}</span>
-              <span>{t("statementImport.accountCurrency")}</span>
-              <span>{t("statementImport.transactionAmount")}</span>
-              <span>{t("statementImport.transactionCurrency")}</span>
-              <span>{t("statementImport.type")}</span>
-              <span>{t("statementImport.category")}</span>
-              <span>{t("statementImport.status")}</span>
+          {/* Summary and bulk actions stay above the list while it scrolls. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border p-3 text-sm" data-testid="statement-review-summary">
+            <p className="text-text-secondary">
+              {t("statementImport.summaryIncluded", { included: summary.included, total: rows.length })}
+            </p>
+            <p className="tabular-nums text-success">+{formatExactCurrency(summary.income, currency)}</p>
+            <p className="tabular-nums text-text-primary">−{formatExactCurrency(summary.expense, currency)}</p>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {summary.attention.length > 0 && (
+                <Button
+                  variant={filter === "attention" ? "primary" : "secondary"}
+                  className="!min-h-9 !px-3 !text-xs"
+                  aria-pressed={filter === "attention"}
+                  onClick={() => setFilter(filter === "attention" ? "all" : "attention")}
+                >
+                  {t("statementImport.filterAttention", { count: summary.attention.length })}
+                </Button>
+              )}
+              {summary.toggleable.length > 0 && (
+                <>
+                  <Button variant="secondary" className="!min-h-9 !px-3 !text-xs" onClick={() => setAll(true)}>
+                    {t("statementImport.includeAll")}
+                  </Button>
+                  <Button variant="ghost" className="!min-h-9 !px-3 !text-xs" onClick={() => setAll(false)}>
+                    {t("statementImport.excludeAll")}
+                  </Button>
+                </>
+              )}
             </div>
-            {rows.map((row, index) => <RowEditor key={index} {...rowProps} index={index} mobile={false} row={row} />)}
           </div>
-          <div
-            className={`grid gap-3 ${documentVisible ? "" : "lg:hidden"}`}
-            data-testid="statement-review-cards"
-          >
-            {rows.map((row, index) => <RowEditor key={index} {...rowProps} index={index} mobile row={row} />)}
-          </div>
+          <ul className="divide-y divide-border lg:max-h-[70vh] lg:overflow-y-auto" data-testid="statement-review-list">
+            {visible.map((index) => (
+              <RowItem
+                key={index}
+                {...rowProps}
+                index={index}
+                row={rows[index]}
+                expanded={expanded.has(index)}
+                onToggleExpanded={() => toggleExpanded(index)}
+              />
+            ))}
+          </ul>
         </section>
 
         {documentVisible && (
           <aside
             id="statement-document-panel"
-            className={`min-w-0 ${mobileTab === "transactions" ? "hidden lg:block" : ""}`}
+            className={`min-w-0 lg:sticky lg:top-4 ${mobileTab === "transactions" ? "hidden lg:block" : ""}`}
             role="tabpanel"
             aria-labelledby="statement-document-tab"
           >
-            <DocumentPanel document={document} t={t} />
+            <DocumentPanel document={document} startPage={startPage} t={t} />
           </aside>
         )}
       </div>

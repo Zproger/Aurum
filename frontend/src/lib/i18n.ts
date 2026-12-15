@@ -1086,6 +1086,15 @@ const ru = {
   "transactions.openingBalanceLabel": "Начальный остаток",
   "envelope.available.starting": "Стартовые деньги",
   "envelope.available.startingHint": "Начальные остатки наличных, карт и текущих счетов минус долг по кредиткам. Это не доход.",
+  "statementImport.pdfShowCover": "Показать первые страницы ({{count}})",
+  "statementImport.pdfHideCover": "Скрыть первые страницы",
+  "statementImport.summaryIncluded": "К импорту {{included}} из {{total}}",
+  "statementImport.filterAttention": "Требуют внимания: {{count}}",
+  "statementImport.includeAll": "Включить все",
+  "statementImport.excludeAll": "Снять все",
+  "statementImport.includeRowNamed": "Импортировать «{{name}}»",
+  "statementImport.categoryFor": "Категория для «{{name}}»",
+  "statementImport.editRow": "Изменить «{{name}}»",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2166,6 +2175,15 @@ const en: Record<keyof typeof ru, string> = {
   "transactions.openingBalanceLabel": "Opening balance",
   "envelope.available.starting": "Starting money",
   "envelope.available.startingHint": "Opening balances of cash, cards and checking minus credit card debt. Not income.",
+  "statementImport.pdfShowCover": "Show first pages ({{count}})",
+  "statementImport.pdfHideCover": "Hide first pages",
+  "statementImport.summaryIncluded": "{{included}} of {{total}} to import",
+  "statementImport.filterAttention": "Need attention: {{count}}",
+  "statementImport.includeAll": "Include all",
+  "statementImport.excludeAll": "Exclude all",
+  "statementImport.includeRowNamed": "Import “{{name}}”",
+  "statementImport.categoryFor": "Category for “{{name}}”",
+  "statementImport.editRow": "Edit “{{name}}”",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };
