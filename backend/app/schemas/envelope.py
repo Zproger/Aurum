@@ -65,6 +65,11 @@ class EnvelopeStatus(BaseModel):
     has_ledger_drift: bool
     fx_incomplete: bool
     income: Money
+    # Opening balances on spendable accounts landing in this month (see
+    # SPENDABLE_ACCOUNT_TYPES in services/envelope_service.py): ready to
+    # assign like income, but shown on their own line because they are not
+    # earned this month.
+    starting_balance: Money
     assigned: Money
     available_to_assign: Money
     items: list[EnvelopeItem]

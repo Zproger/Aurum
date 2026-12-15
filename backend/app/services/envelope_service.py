@@ -14,7 +14,7 @@ from app.api.deps import RequestWorkspace, scope_to_workspace
 from app.models.account import Account
 from app.models.category import Category
 from app.models.envelope import EnvelopeAllocation, EnvelopeAuditLog, EnvelopeMonth, EnvelopeTemplate, EnvelopeTemplateItem
-from app.models.enums import CategoryKind, TransactionType
+from app.models.enums import AccountType, CategoryKind, TransactionPurpose, TransactionType
 from app.models.transaction import Transaction, TransactionSplit
 from app.schemas.envelope import (
     EnvelopeAllocationInput,
@@ -33,6 +33,17 @@ from app.services.currency import split_amount_kzt, transaction_amount_kzt
 from app.services.reporting_currency import reporting_converter, reporting_currency_for
 
 ZERO = Decimal("0.00")
+# Accounts whose opening balance is money you can spend now, so it is ready to
+# assign the way income is (zero-based budgeting gives every tenge on hand a
+# job). A credit card's opening debt is spending already done, so it reduces
+# what is left to assign. Savings and investments stay out: that money already
+# has a purpose and is not meant for this month's envelopes.
+SPENDABLE_ACCOUNT_TYPES = (
+    AccountType.CHECKING,
+    AccountType.DEBIT_CARD,
+    AccountType.CASH,
+    AccountType.CREDIT_CARD,
+)
 MonthKey = tuple[int, int]
 
 
@@ -170,6 +181,21 @@ async def _calculation_data(session: AsyncSession, target: MonthKey, context: Re
     plain_stmt = await _scoped(session, plain_stmt, Transaction, context)
     plain_stmt = await _scoped(session, plain_stmt, Account, context)
     plain_rows = (await session.execute(plain_stmt)).all()
+    # Opening balances on spendable accounts: shown as their own "starting
+    # money" line, never as income. Sign follows the row: an income-type
+    # opening balance adds, an expense-type one (opening card debt) subtracts.
+    opening_stmt = (
+        select(Transaction.date, Transaction.type, transaction_amount_kzt().label("amount_kzt"))
+        .join(Account, Account.id == Transaction.account_id)
+        .where(
+            Transaction.date <= target_end,
+            Transaction.purpose == TransactionPurpose.OPENING_BALANCE,
+            Account.type.in_(SPENDABLE_ACCOUNT_TYPES),
+        )
+    )
+    opening_stmt = await _scoped(session, opening_stmt, Transaction, context)
+    opening_stmt = await _scoped(session, opening_stmt, Account, context)
+    opening_rows = (await session.execute(opening_stmt)).all()
     split_stmt = (
         select(
             Transaction.date,
@@ -187,12 +213,12 @@ async def _calculation_data(session: AsyncSession, target: MonthKey, context: Re
     split_stmt = await _scoped(session, split_stmt, Transaction, context)
     split_stmt = await _scoped(session, split_stmt, Account, context)
     split_rows = (await session.execute(split_stmt)).all()
-    return month_rows, categories, allocations, plain_rows, split_rows
+    return month_rows, categories, allocations, plain_rows, split_rows, opening_rows
 
 
 async def get_status(session: AsyncSession, year: int, month: int, context: RequestWorkspace | None = None) -> EnvelopeStatus:
     target = (year, month)
-    month_rows, categories, allocations, plain_rows, split_rows = await _calculation_data(session, target, context)
+    month_rows, categories, allocations, plain_rows, split_rows, opening_rows = await _calculation_data(session, target, context)
     row_by_month = {(row.year, row.month): row for row in month_rows}
     tracking_start = min(row_by_month, default=None)
     target_row = row_by_month.get(target)
@@ -206,6 +232,7 @@ async def get_status(session: AsyncSession, year: int, month: int, context: Requ
             has_ledger_drift=False,
             fx_incomplete=False,
             income=ZERO,
+            starting_balance=ZERO,
             assigned=ZERO,
             available_to_assign=ZERO,
             items=[],
@@ -255,11 +282,25 @@ async def get_status(session: AsyncSession, year: int, month: int, context: Requ
     for key, amount in income_before_kzt.items():
         income_before += await to_reporting(amount, key)
 
+    # Starting money becomes assignable in the month it was recorded, or in the
+    # first tracked month if it predates tracking (the usual case: balances are
+    # entered as of the day tracking begins or earlier). Converted at the rate
+    # of the month it lands in, like that month's income.
+    starting_kzt: dict[MonthKey, Decimal] = defaultdict(lambda: ZERO)
+    for opening in opening_rows:
+        if opening.amount_kzt is None:
+            rate_missing = True
+            continue
+        key = max(_month_key(opening.date), tracking_start)
+        sign = Decimal("-1") if opening.type == TransactionType.EXPENSE else Decimal("1")
+        starting_kzt[key] += sign * opening.amount_kzt
+
     carry: dict[int, Decimal] = defaultdict(lambda: ZERO)
     policy: dict[int, tuple[bool, bool]] = defaultdict(lambda: (True, True))
     cumulative_unassigned = ZERO
     target_values: dict[int, dict] = {}
     target_income = ZERO
+    target_starting = ZERO
     target_assigned = ZERO
     target_fx_incomplete = False
     target_stray_refunds: dict[int, Decimal] = defaultdict(lambda: ZERO)
@@ -322,13 +363,14 @@ async def get_status(session: AsyncSession, year: int, month: int, context: Requ
                     activity[resolved] -= split.amount_kzt
 
         income = await to_reporting(income, key)
+        starting = await to_reporting(starting_kzt[key], key) if key in starting_kzt else ZERO
         stray_refunds = await to_reporting(stray_refunds, key)
         for category_id in list(activity):
             activity[category_id] = await to_reporting(activity[category_id], key)
         for category_id, amount in month_stray_refunds.items():
             target_stray_refunds[category_id] += await to_reporting(amount, key)
 
-        cumulative_unassigned += income + stray_refunds - assigned
+        cumulative_unassigned += income + starting + stray_refunds - assigned
         category_ids = set(carry) | set(current_rows) | set(activity)
         next_carry: dict[int, Decimal] = defaultdict(lambda: ZERO)
         values: dict[int, dict] = {}
@@ -352,6 +394,7 @@ async def get_status(session: AsyncSession, year: int, month: int, context: Requ
         if key == target:
             target_values = values
             target_income = income
+            target_starting = starting
             target_assigned = assigned
             target_fx_incomplete = fx_incomplete
     # A month with no reporting-currency rate leaves every later month's carry
@@ -429,6 +472,7 @@ async def get_status(session: AsyncSession, year: int, month: int, context: Requ
         has_ledger_drift=has_drift,
         fx_incomplete=target_fx_incomplete,
         income=target_income,
+        starting_balance=target_starting,
         assigned=target_assigned,
         available_to_assign=cumulative_unassigned,
         items=items,

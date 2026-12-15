@@ -685,6 +685,9 @@ export interface EnvelopeMonth {
   has_ledger_drift: boolean;
   fx_incomplete: boolean;
   income: string;
+  // Opening balances on spendable accounts landing in this month: assignable
+  // like income, but not earned this month (backend SPENDABLE_ACCOUNT_TYPES).
+  starting_balance: string;
   assigned: string;
   available_to_assign: string;
   items: EnvelopeItem[];

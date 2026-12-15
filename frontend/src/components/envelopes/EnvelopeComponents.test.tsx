@@ -33,6 +33,7 @@ const month: EnvelopeMonth = {
   has_ledger_drift: false,
   fx_incomplete: false,
   income: "1000.00",
+  starting_balance: "0.00",
   assigned: "600.00",
   available_to_assign: "400.00",
   items: [item],

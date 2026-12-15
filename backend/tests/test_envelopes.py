@@ -456,5 +456,39 @@ async def test_opening_balances_are_not_income_to_assign(
 
     opened = (await client.post("/envelopes/2026/8/open")).json()
     assert money(opened["income"]) == Decimal("100.00")
-    assert money(opened["available_to_assign"]) == Decimal("100.00")
+    # They are starting money instead (see the test below).
+    assert money(opened["starting_balance"]) == Decimal("5700.00")
+    assert money(opened["available_to_assign"]) == Decimal("5800.00")
     assert not [w for w in opened["warnings"] if w["code"] == "income_before_tracking_start"]
+
+
+async def test_starting_money_on_spendable_accounts_is_ready_to_assign(
+    client: AsyncClient, account_id: int, categories: dict[str, dict]
+):
+    """Zero-based budgeting: money already on hand can be given a job, but on
+    its own line, not as this month's income. Card debt reduces it; savings
+    and investments are left alone."""
+    card = (await client.post("/accounts", json={"name": "Card", "type": "credit_card", "currency": "KZT"})).json()
+    savings = (await client.post("/accounts", json={"name": "Deposit", "type": "savings", "currency": "KZT"})).json()
+
+    async def opening(account: int, kind: str, amount: str, date: str = "2026-07-31") -> None:
+        response = await client.post(
+            "/transactions",
+            json=txn_payload(account, type=kind, amount=amount, purpose="opening_balance", date=date),
+        )
+        assert response.status_code == 201, response.text
+
+    await opening(account_id, "income", "1000.00")  # default test account: spendable
+    await opening(card["id"], "expense", "300.00")  # card debt
+    await opening(savings["id"], "income", "5000.00")  # not for envelopes
+    await _income(client, account_id, categories["Salary"]["id"], "100.00", "2026-08-02")
+
+    august = (await client.post("/envelopes/2026/8/open")).json()
+    assert money(august["income"]) == Decimal("100.00")
+    assert money(august["starting_balance"]) == Decimal("700.00")
+    assert money(august["available_to_assign"]) == Decimal("800.00")
+
+    # It lands once, in the first tracked month, and then simply carries on.
+    september = (await client.get("/envelopes/2026/9")).json()
+    assert money(september["starting_balance"]) == Decimal("0.00")
+    assert money(september["available_to_assign"]) == Decimal("800.00")
