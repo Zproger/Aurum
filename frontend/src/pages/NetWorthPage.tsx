@@ -16,7 +16,10 @@ import { formatCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Asset, AssetRevaluationReminder, NetWorthRange } from "@/types";
+import { useStoredChoice } from "@/hooks/useStoredChoice";
 import { confirmAction } from "@/lib/confirm";
+
+const NET_WORTH_RANGES: readonly NetWorthRange[] = ["30d", "90d", "1y", "5y", "all"];
 
 interface AssetRevaluationReminderCardProps {
   reminder: AssetRevaluationReminder;
@@ -53,7 +56,9 @@ export function NetWorthPage() {
   // Defaults to 5 years: a short window can show a dip whenever spending
   // briefly outpaces recorded income, which reads as decline even though
   // the long-run trend is up — 5y is long enough to make that trend visible.
-  const [range, setRange] = useState<NetWorthRange>("5y");
+  // 90 days by default: a 5-year window over a short history drew a flat line
+  // with a misleading "+N for the period". The user's own pick is remembered.
+  const [range, setRange] = useStoredChoice<NetWorthRange>("aurum:net-worth-range", NET_WORTH_RANGES, "90d");
   const { data: summary, isLoading: isSummaryLoading, isError: isSummaryError } = useNetWorthSummary(range);
   const { data: assets, isLoading: isAssetsLoading, isError: isAssetsError } = useAssets();
   const summaryState = queryDisplayState(summary !== undefined, isSummaryLoading, isSummaryError);
