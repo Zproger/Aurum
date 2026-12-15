@@ -14,6 +14,10 @@
   --border: rgba(32, 39, 51, 0.1);
   --gridline: #e2e6ed;
   --focus: #1d4ed8;
+  /* Selected toggle/pill: a neutral inverted fill, so "chosen" never reads
+   * as the income green or the expense red. */
+  --selected: var(--text-primary);
+  --on-selected: var(--surface-1);
   --scrim: rgba(11, 11, 11, 0.56);
 
   --success: #006300;
@@ -122,6 +126,8 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --color-focus: var(--focus);
+  --color-selected: var(--selected);
+  --color-on-selected: var(--on-selected);
   --color-scrim: var(--scrim);
 
   --color-series-1: var(--series-1);

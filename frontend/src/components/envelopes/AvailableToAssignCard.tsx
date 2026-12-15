@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { formatCurrency } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
+import { AMOUNT_TONE_CLASS, amountTone } from "@/lib/amountTone";
 import type { EnvelopeMonth } from "@/types";
 
 interface AvailableToAssignCardProps {
@@ -19,7 +20,7 @@ export function AvailableToAssignCard({ month }: AvailableToAssignCardProps) {
         <CardTitle>{t("envelope.available.title")}</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className={`text-3xl font-semibold tabular-nums ${isNegative ? "text-danger" : "text-success"}`}>
+        <p className={`text-3xl font-semibold tabular-nums ${AMOUNT_TONE_CLASS[amountTone(month.available_to_assign)]}`}>
           {formatCurrency(month.available_to_assign, currency)}
         </p>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">

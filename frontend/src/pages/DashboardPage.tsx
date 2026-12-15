@@ -4,6 +4,7 @@ import { useAccountFilter } from "@/hooks/useAccountFilter";
 import { MonthSelector } from "@/components/layout/MonthSelector";
 import { YearSelector } from "@/components/layout/YearSelector";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { amountTone } from "@/lib/amountTone";
 import { SpendingByCategoryCard } from "@/components/dashboard/SpendingByCategoryCard";
 import { TotalBalanceCard } from "@/components/dashboard/TotalBalanceCard";
 import { RecentTransactionsCard } from "@/components/dashboard/RecentTransactionsCard";
@@ -90,25 +91,25 @@ export function DashboardPage() {
           label={t("dashboard.statRealIncomeLabel")}
           value={pending ? (unavailable ? "—" : "…") : formatReportingAmount(data!.real_income, reportingCurrency)}
           caption={t("dashboard.statRealIncomeCaption")}
-          tone="success"
+          tone={pending ? "default" : amountTone(data!.real_income)}
         />
         <StatCard
           label={t("dashboard.statSpentLabel")}
           value={pending ? (unavailable ? "—" : "…") : formatReportingAmount(data!.spent, reportingCurrency)}
           caption={t("dashboard.statSpentCaption")}
-          tone="danger"
+          tone={pending ? "default" : amountTone(data!.spent, { positive: "danger" })}
         />
         <StatCard
           label={t("dashboard.statNetLabel")}
           value={pending ? (unavailable ? "—" : "…") : formatSignedReportingAmount(data!.net, reportingCurrency)}
           caption={t("dashboard.statNetCaption")}
-          tone={!data || data.net === null ? "default" : Number(data.net) >= 0 ? "success" : "danger"}
+          tone={amountTone(data?.net)}
         />
         <StatCard
           label={t("dashboard.statSavingsRateLabel")}
           value={pending ? (unavailable ? "—" : "…") : rate === null ? "—" : formatPercent(rate)}
           caption={t("dashboard.statSavingsRateCaption")}
-          tone={rate === null ? "default" : rate >= 0 ? "success" : "danger"}
+          tone={amountTone(rate, { fractionDigits: 3 })}
         />
       </div>
 

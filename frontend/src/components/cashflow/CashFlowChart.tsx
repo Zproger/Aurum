@@ -9,6 +9,8 @@ import {
 } from "@/lib/format";
 import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { useTranslation } from "@/lib/i18n";
+import { AMOUNT_TONE_CLASS, amountTone } from "@/lib/amountTone";
+import { cn } from "@/lib/utils";
 import type { QueryDisplayState } from "@/lib/queryDisplayState";
 import type { CashFlowResponse } from "@/types";
 
@@ -117,11 +119,11 @@ export function CashFlowChart({ cashFlow, state }: CashFlowChartProps) {
           </p>
           {cashFlow && (
             <p className="mt-1 text-sm">
-              <span className="font-medium text-success">
+              <span className={cn("font-medium", AMOUNT_TONE_CLASS[amountTone(cashFlow.total_income)])}>
                 {incomeLabel} {formatCurrency(cashFlow.total_income, currency)}
               </span>
               <span className="text-text-muted"> · </span>
-              <span className="font-medium text-danger">
+              <span className={cn("font-medium", AMOUNT_TONE_CLASS[amountTone(cashFlow.total_expense, { positive: "danger" })])}>
                 {expenseLabel} {formatCurrency(cashFlow.total_expense, currency)}
               </span>
             </p>
