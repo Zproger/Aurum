@@ -34,7 +34,9 @@
          own file (public/theme-init.js), not inline, so the CSP in
          frontend/nginx.conf can forbid inline scripts entirely. -->
     <script src="/theme-init.js"></script>
-    <script defer src="https://telegram.org/js/telegram-web-app.js?64"></script>
+    <!-- telegram-web-app.js is injected by src/lib/telegram.ts only when
+         Telegram launched the page as a Mini App, so a self-hosted instance
+         opened in a browser makes no request to telegram.org. -->
   </head>
   <body>
     <div id="root"></div>

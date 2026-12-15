@@ -5,8 +5,66 @@
  *
  * Everything here is a no-op in an ordinary browser: telegram-web-app.js
  * defines `window.Telegram.WebApp` everywhere, but `initData` is only filled
- * in when Telegram actually launched the page.
+ * in when Telegram actually launched the page. The script itself is loaded
+ * only for such launches (loadTelegramWebApp), so a self-hosted instance
+ * opened in a normal browser never contacts telegram.org.
  */
+
+const TELEGRAM_SCRIPT_URL = "https://telegram.org/js/telegram-web-app.js?64";
+// How long a Telegram launch waits for the bridge before rendering anyway.
+const TELEGRAM_SCRIPT_TIMEOUT_MS = 4000;
+
+/** True when Telegram opened this page as a Mini App. Telegram passes its
+ * launch parameters (tgWebAppData, tgWebAppVersion, ...) in the URL hash;
+ * after a reload inside the Mini App they survive only in the session
+ * storage the official script keeps, and the native clients additionally
+ * expose TelegramWebviewProxy. */
+export function isTelegramLaunch(
+  location: Pick<Location, "hash" | "search"> = window.location,
+  storage: Pick<Storage, "getItem"> | null = safeSessionStorage(),
+  host: object = window
+): boolean {
+  if (/(^|[#&?])tgWebApp(Data|Version|Platform)=/.test(`${location.hash}&${location.search}`)) return true;
+  try {
+    // The script writes "{}" here on every page it runs on, so only stored
+    // launch parameters count — a bare key would keep plain browser tabs
+    // that once loaded the script fetching it forever.
+    const stored = storage?.getItem("__telegram__initParams");
+    const params = stored ? (JSON.parse(stored) as Record<string, unknown>) : null;
+    if (params && (params.tgWebAppData || params.tgWebAppVersion)) return true;
+  } catch {
+    // storage blocked or malformed — fall through to the other signals
+  }
+  return "TelegramWebviewProxy" in host;
+}
+
+function safeSessionStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Loads telegram-web-app.js only for a Telegram launch. Resolves once the
+ * bridge is ready (or failed / timed out — the app then renders as in a
+ * browser); resolves immediately everywhere else. */
+export function loadTelegramWebApp(): Promise<void> {
+  if (!isTelegramLaunch() || window.Telegram?.WebApp) return Promise.resolve();
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = TELEGRAM_SCRIPT_URL;
+    script.async = true;
+    const timer = window.setTimeout(resolve, TELEGRAM_SCRIPT_TIMEOUT_MS);
+    const done = () => {
+      window.clearTimeout(timer);
+      resolve();
+    };
+    script.addEventListener("load", done);
+    script.addEventListener("error", done);
+    document.head.append(script);
+  });
+}
 
 type TelegramEvent = "fullscreenChanged" | "fullscreenFailed" | "safeAreaChanged" | "contentSafeAreaChanged" | "backButtonClicked";
 

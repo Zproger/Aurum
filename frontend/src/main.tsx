@@ -5,12 +5,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "@/App";
 import { AuthStatusGate } from "@/components/auth/AuthStatusGate";
 import { TelegramBackButton } from "@/components/layout/TelegramBackButton";
-import { initTelegramShell } from "@/lib/telegram";
+import { initTelegramShell, loadTelegramWebApp } from "@/lib/telegram";
 import "@/lib/theme";
 import "@/index.css";
 
-// Inside Telegram: full screen, matching colours, no swipe-to-close.
-initTelegramShell();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,15 +19,25 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <TelegramBackButton />
-        <AuthStatusGate>
-          <App />
-        </AuthStatusGate>
-      </BrowserRouter>
-    </QueryClientProvider>
-  </StrictMode>
-);
+function renderApp() {
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <TelegramBackButton />
+          <AuthStatusGate>
+            <App />
+          </AuthStatusGate>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </StrictMode>
+  );
+}
+
+// Inside Telegram: the Mini App bridge is fetched first (only there), then
+// full screen, matching colours, no swipe-to-close. In a browser this
+// resolves at once and nothing is requested from telegram.org.
+void loadTelegramWebApp().then(() => {
+  initTelegramShell();
+  renderApp();
+});

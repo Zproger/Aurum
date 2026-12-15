@@ -97,3 +97,42 @@ describe("initTelegramShell", () => {
     expect(webApp.setHeaderColor).not.toHaveBeenCalled();
   });
 });
+
+describe("isTelegramLaunch", () => {
+  const noStorage = { getItem: () => null };
+
+  it("detects launch parameters in the hash", async () => {
+    const { isTelegramLaunch } = await import("./telegram");
+    expect(isTelegramLaunch({ hash: "#tgWebAppData=query_id%3Dtest-only&tgWebAppVersion=8.0", search: "" }, noStorage, {})).toBe(true);
+    expect(isTelegramLaunch({ hash: "#tgWebAppPlatform=ios", search: "" }, noStorage, {})).toBe(true);
+  });
+
+  it("detects a reload inside the Mini App via the script's session storage", async () => {
+    const { isTelegramLaunch } = await import("./telegram");
+    const stored = (value: string) => ({ getItem: (key: string) => (key === "__telegram__initParams" ? value : null) });
+    expect(isTelegramLaunch({ hash: "", search: "" }, stored('{"tgWebAppData":"query_id=test-only","tgWebAppVersion":"8.0"}'), {})).toBe(true);
+    // The script leaves "{}" behind in plain browser tabs too.
+    expect(isTelegramLaunch({ hash: "", search: "" }, stored("{}"), {})).toBe(false);
+    expect(isTelegramLaunch({ hash: "", search: "" }, stored("not json"), {})).toBe(false);
+  });
+
+  it("detects the native webview proxy", async () => {
+    const { isTelegramLaunch } = await import("./telegram");
+    expect(isTelegramLaunch({ hash: "", search: "" }, noStorage, { TelegramWebviewProxy: {} })).toBe(true);
+  });
+
+  it("is false in an ordinary browser, including look-alike hashes", async () => {
+    const { isTelegramLaunch } = await import("./telegram");
+    expect(isTelegramLaunch({ hash: "", search: "" }, noStorage, {})).toBe(false);
+    expect(isTelegramLaunch({ hash: "#invite=abc", search: "?page=2" }, noStorage, {})).toBe(false);
+    expect(isTelegramLaunch({ hash: "#notgWebAppData=1", search: "" }, noStorage, {})).toBe(false);
+  });
+});
+
+describe("loadTelegramWebApp", () => {
+  it("never requests telegram.org outside Telegram", async () => {
+    const { loadTelegramWebApp } = await import("./telegram");
+    await loadTelegramWebApp();
+    expect(document.querySelector('script[src*="telegram.org"]')).toBeNull();
+  });
+});
