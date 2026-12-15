@@ -10,6 +10,7 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Category, CategoryKind } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 // Alphabetical by displayed (translated) name — same locale-aware sort
 // BudgetFormModal's category picker uses, so a default category shown as
@@ -42,7 +43,7 @@ export function CategoriesPage() {
   }
 
   async function handleDelete(category: Category) {
-    if (!window.confirm(t("category.confirmDelete", { name: category.name }))) return;
+    if (!await confirmAction({ message: t("category.confirmDelete", { name: category.name }), tone: "danger" })) return;
     try {
       await deleteCategory.mutateAsync(category.id);
     } catch {

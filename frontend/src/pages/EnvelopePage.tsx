@@ -31,6 +31,7 @@ import { useTransactionYears } from "@/hooks/useTransactions";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { EnvelopeItem } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function EnvelopePage() {
   const { t } = useTranslation();
@@ -83,7 +84,7 @@ export function EnvelopePage() {
   async function toggleClosed() {
     if (!envelopeMonth) return;
     setActionError(null);
-    if (!envelopeMonth.is_closed && !window.confirm(t("envelope.closed.confirm"))) return;
+    if (!envelopeMonth.is_closed && !await confirmAction({ message: t("envelope.closed.confirm") })) return;
     try {
       if (envelopeMonth.is_closed) await reopenMonth.mutateAsync();
       else await closeMonth.mutateAsync();

@@ -16,6 +16,7 @@ import { formatCurrency, formatTransactionDate } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Asset, AssetRevaluationReminder, NetWorthRange } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 interface AssetRevaluationReminderCardProps {
   reminder: AssetRevaluationReminder;
@@ -83,8 +84,8 @@ export function NetWorthPage() {
     setModalOpen(true);
   }
 
-  function handleDelete(asset: Asset) {
-    if (window.confirm(t("netWorth.confirmDeleteAsset", { name: asset.name }))) {
+  async function handleDelete(asset: Asset) {
+    if (await confirmAction({ message: t("netWorth.confirmDeleteAsset", { name: asset.name }), tone: "danger" })) {
       deleteAsset.mutate(asset.id);
     }
   }

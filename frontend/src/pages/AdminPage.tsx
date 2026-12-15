@@ -22,6 +22,7 @@ import { getIntlLocale } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Tabs } from "@/components/ui/Tabs";
+import { confirmAction } from "@/lib/confirm";
 
 type Tab = "users" | "workspaces";
 
@@ -93,8 +94,8 @@ function UsersSection() {
     "grant-admin": "admin.confirm.grantAdmin",
     "revoke-admin": "admin.confirm.revokeAdmin",
   };
-  const run = (user: AdminUser, action: AdminUserAction) => {
-    if (window.confirm(t(confirmKeys[action], { name: user.display_name || user.identifier }))) change.mutate({ user, action });
+  const run = async (user: AdminUser, action: AdminUserAction) => {
+    if (await confirmAction({ message: t(confirmKeys[action], { name: user.display_name || user.identifier }) })) change.mutate({ user, action });
   };
 
   return <section className="space-y-3" aria-label={t("admin.tab.users")}>
@@ -164,10 +165,10 @@ function WorkspacesSection() {
     },
   });
 
-  const toggle = (item: AdminWorkspace) => {
+  const toggle = async (item: AdminWorkspace) => {
     const action = item.status === "active" ? "block" : "unblock";
     const key: TranslationKey = action === "block" ? "admin.confirm.blockWorkspace" : "admin.confirm.unblockWorkspace";
-    if (window.confirm(t(key, { name: item.display_name }))) change.mutate({ item, action });
+    if (await confirmAction({ message: t(key, { name: item.display_name }) })) change.mutate({ item, action });
   };
 
   return <section className="space-y-3" aria-label={t("admin.tab.workspaces")}>

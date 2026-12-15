@@ -25,6 +25,7 @@ import { getIntlLocale } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { CryptoHolding, CryptoPortfolio, CryptoRange, CryptoTransaction, RiskLevel } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 function formatSyncedAt(iso: string): string {
   return new Intl.DateTimeFormat(getIntlLocale(), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -82,8 +83,8 @@ export function CryptoPage() {
     setPortfolioModalOpen(true);
   }
 
-  function handleDelete(holding: CryptoHolding) {
-    if (window.confirm(t("crypto.confirmDelete", { name: holding.name }))) {
+  async function handleDelete(holding: CryptoHolding) {
+    if (await confirmAction({ message: t("crypto.confirmDelete", { name: holding.name }), tone: "danger" })) {
       deleteHolding.mutate(holding.asset_id);
     }
   }

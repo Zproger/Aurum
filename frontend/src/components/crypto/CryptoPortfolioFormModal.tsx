@@ -5,6 +5,7 @@ import { Input, Label } from "@/components/ui/Input";
 import { useCreateCryptoPortfolio, useDeleteCryptoPortfolio, useUpdateCryptoPortfolio } from "@/hooks/useCrypto";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoPortfolio } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 interface CryptoPortfolioFormModalProps {
   open: boolean;
@@ -59,7 +60,7 @@ export function CryptoPortfolioFormModal({ open, onClose, portfolio, onDeleted }
 
   async function handleDelete() {
     if (!portfolio) return;
-    if (!window.confirm(t("crypto.portfolio.confirmDelete", { name: portfolio.name }))) return;
+    if (!await confirmAction({ message: t("crypto.portfolio.confirmDelete", { name: portfolio.name }), tone: "danger" })) return;
     setDeleteError(null);
     try {
       await deletePortfolio.mutateAsync(portfolio.id);

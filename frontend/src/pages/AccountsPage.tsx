@@ -9,6 +9,7 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { AccountWithBalance } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function AccountsPage() {
   const { t } = useTranslation();
@@ -37,8 +38,8 @@ export function AccountsPage() {
     updateAccount.mutate({ id: account.id, input: { is_archived: !account.is_archived } });
   }
 
-  function handleDelete(account: AccountWithBalance) {
-    if (window.confirm(t("account.confirmDelete", { name: account.name }))) {
+  async function handleDelete(account: AccountWithBalance) {
+    if (await confirmAction({ message: t("account.confirmDelete", { name: account.name }), tone: "danger" })) {
       deleteAccount.mutate(account.id);
     }
   }

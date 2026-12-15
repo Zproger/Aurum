@@ -80,6 +80,7 @@ export interface TelegramWebApp {
   setHeaderColor?: (color: string) => void;
   setBackgroundColor?: (color: string) => void;
   setBottomBarColor?: (color: string) => void;
+  showConfirm?: (message: string, callback?: (confirmed: boolean) => void) => void;
   onEvent?: (event: TelegramEvent, handler: () => void) => void;
   offEvent?: (event: TelegramEvent, handler: () => void) => void;
   BackButton?: {

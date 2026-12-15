@@ -16,6 +16,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { Budget, BudgetStatus } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function BudgetPage() {
   const { t, currency } = useTranslation();
@@ -49,8 +50,8 @@ export function BudgetPage() {
     setModalOpen(true);
   }
 
-  function handleDelete(item: BudgetStatus) {
-    if (window.confirm(t("budget.confirmDelete", { name: translateCategoryName(item.category_name) }))) {
+  async function handleDelete(item: BudgetStatus) {
+    if (await confirmAction({ message: t("budget.confirmDelete", { name: translateCategoryName(item.category_name) }), tone: "danger" })) {
       deleteBudget.mutate(item.budget_id);
     }
   }

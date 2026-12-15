@@ -19,6 +19,7 @@ import { Input, Label, Select } from "@/components/ui/Input";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { parseSession } from "@/lib/authSession";
 import { useTranslation } from "@/lib/i18n";
+import { confirmAction } from "@/lib/confirm";
 
 export function WorkspaceCard() {
   const { t } = useTranslation();
@@ -127,7 +128,7 @@ export function WorkspaceCard() {
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{member.display_name || member.identifier}</p><p className="truncate text-xs text-text-muted">{member.identifier}</p></div>
             {member.role === "owner" ? <span className="text-xs text-text-muted">{t("workspace.role.owner")}</span> : <>
               <Select aria-label={t("workspace.memberRole")} className="min-h-11 sm:w-32" value={member.role} disabled={update.isPending || remove.isPending} onChange={(event) => update.mutate({ id: member.id, role: event.target.value as "editor" | "viewer" })}><option value="editor">{t("workspace.role.editor")}</option><option value="viewer">{t("workspace.role.viewer")}</option></Select>
-              <Button type="button" variant="danger" disabled={remove.isPending} onClick={() => { if (window.confirm(t("workspace.removeConfirm"))) remove.mutate(member.id); }}>{t("workspace.remove")}</Button>
+              <Button type="button" variant="danger" disabled={remove.isPending} onClick={async () => { if (await confirmAction({ message: t("workspace.removeConfirm"), tone: "danger" })) remove.mutate(member.id); }}>{t("workspace.remove")}</Button>
             </>}
           </li>)}
         </ul>

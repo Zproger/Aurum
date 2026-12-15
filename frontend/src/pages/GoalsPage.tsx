@@ -10,6 +10,7 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { Goal } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function GoalsPage() {
   const { t } = useTranslation();
@@ -37,8 +38,8 @@ export function GoalsPage() {
     setContributionOpen(true);
   }
 
-  function handleDelete(goal: Goal) {
-    if (window.confirm(t("goal.confirmDelete", { name: goal.name }))) {
+  async function handleDelete(goal: Goal) {
+    if (await confirmAction({ message: t("goal.confirmDelete", { name: goal.name }), tone: "danger" })) {
       deleteGoal.mutate(goal.id);
     }
   }

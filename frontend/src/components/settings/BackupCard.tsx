@@ -7,6 +7,7 @@ import { ApiError } from "@/api/client";
 import { exportBackup, importBackup } from "@/api/backup";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useTranslation } from "@/lib/i18n";
+import { confirmAction } from "@/lib/confirm";
 
 export function BackupCard() {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export function BackupCard() {
     event.target.value = "";
     if (!file) return;
 
-    const confirmed = window.confirm(t("backup.confirmImport", { filename: file.name }));
+    const confirmed = await confirmAction({ message: t("backup.confirmImport", { filename: file.name }), tone: "danger" });
     if (!confirmed) return;
 
     setIsImporting(true);

@@ -8,6 +8,7 @@ import { translateCategoryName } from "@/lib/categoryLabels";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { Category, EnvelopeAllocationInput, EnvelopeItem } from "@/types";
 import { allocationLimit, envelopeErrorKey } from "./envelopeFormLogic";
+import { confirmAction } from "@/lib/confirm";
 
 interface EnvelopeAssignModalProps {
   open: boolean;
@@ -88,7 +89,7 @@ export function EnvelopeAssignModal({
   }
 
   async function remove() {
-    if (!item || !window.confirm(t("envelope.assign.confirmRelease"))) return;
+    if (!item || !await confirmAction({ message: t("envelope.assign.confirmRelease"), tone: "danger" })) return;
     setSaving(true);
     try {
       await onDelete(item.category_id);

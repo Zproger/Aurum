@@ -20,6 +20,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState, type QueryDisplayState } from "@/lib/queryDisplayState";
 import { buildHierarchicalCategories, translateCategoryName } from "@/lib/categoryLabels";
 import type { Transaction } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 const PAGE_SIZE = 20;
 
@@ -95,8 +96,8 @@ export function ReportsPage() {
     setModalOpen(true);
   }
 
-  function handleDelete(transaction: Transaction) {
-    if (window.confirm(t("transactions.confirmDelete", { description: transaction.description }))) {
+  async function handleDelete(transaction: Transaction) {
+    if (await confirmAction({ message: t("transactions.confirmDelete", { description: transaction.description }), tone: "danger" })) {
       deleteTransaction.mutate(transaction.id);
     }
   }

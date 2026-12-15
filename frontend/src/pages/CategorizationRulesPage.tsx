@@ -19,6 +19,7 @@ import { queryDisplayState } from "@/lib/queryDisplayState";
 import { TRANSACTION_TYPE_KEYS } from "@/lib/transactionLabels";
 import { cn } from "@/lib/utils";
 import type { CategorizationRule, RuleApplyResult } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function CategorizationRulesPage() {
   const { t } = useTranslation();
@@ -61,7 +62,7 @@ export function CategorizationRulesPage() {
   }
 
   async function remove(rule: CategorizationRule) {
-    if (!window.confirm(t("rules.deleteConfirm", { name: rule.name }))) return;
+    if (!await confirmAction({ message: t("rules.deleteConfirm", { name: rule.name }), tone: "danger" })) return;
     await deleteRule.mutateAsync(rule.id);
   }
 
@@ -72,7 +73,7 @@ export function CategorizationRulesPage() {
   }
 
   async function runApply() {
-    if (!window.confirm(t("rules.applyConfirm"))) return;
+    if (!await confirmAction({ message: t("rules.applyConfirm") })) return;
     setEffect(await apply.mutateAsync({ dryRun: false }));
   }
 

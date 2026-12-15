@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "@/App";
 import { AuthStatusGate } from "@/components/auth/AuthStatusGate";
 import { TelegramBackButton } from "@/components/layout/TelegramBackButton";
+import { ConfirmHost } from "@/components/ui/ConfirmHost";
 import { initTelegramShell, loadTelegramWebApp } from "@/lib/telegram";
 import "@/lib/theme";
 import "@/index.css";
@@ -25,6 +26,7 @@ function renderApp() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <TelegramBackButton />
+          <ConfirmHost />
           <AuthStatusGate>
             <App />
           </AuthStatusGate>

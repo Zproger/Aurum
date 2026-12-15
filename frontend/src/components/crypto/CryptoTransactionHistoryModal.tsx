@@ -4,6 +4,7 @@ import { useCryptoTransactions, useDeleteCryptoTransaction } from "@/hooks/useCr
 import { formatCryptoAmount, formatTransactionDate, maskAmount } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoTransaction } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 interface CryptoTransactionHistoryModalProps {
   open: boolean;
@@ -20,8 +21,8 @@ export function CryptoTransactionHistoryModal({ open, onClose, holding, hidden, 
 
   if (!holding) return null;
 
-  function handleDelete(transactionId: number) {
-    if (window.confirm(t("crypto.history.confirmDelete"))) {
+  async function handleDelete(transactionId: number) {
+    if (await confirmAction({ message: t("crypto.history.confirmDelete"), tone: "danger" })) {
       deleteTransaction.mutate(transactionId);
     }
   }

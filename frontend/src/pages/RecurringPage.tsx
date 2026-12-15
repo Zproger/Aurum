@@ -9,6 +9,7 @@ import { QueryStateNotice } from "@/components/ui/QueryStateNotice";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import type { RecurringTransaction } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 export function RecurringPage() {
   const { t } = useTranslation();
@@ -30,8 +31,8 @@ export function RecurringPage() {
     setModalOpen(true);
   }
 
-  function handleDelete(item: RecurringTransaction) {
-    if (window.confirm(t("recurring.confirmDelete", { name: item.description }))) {
+  async function handleDelete(item: RecurringTransaction) {
+    if (await confirmAction({ message: t("recurring.confirmDelete", { name: item.description }), tone: "danger" })) {
       deleteRecurring.mutate(item.id);
     }
   }

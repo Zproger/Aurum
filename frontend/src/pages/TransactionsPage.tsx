@@ -17,6 +17,7 @@ import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
 import { buildHierarchicalCategories, translateCategoryName } from "@/lib/categoryLabels";
 import type { Transaction, TransactionType } from "@/types";
+import { confirmAction } from "@/lib/confirm";
 
 const PAGE_SIZE = 20;
 
@@ -109,8 +110,8 @@ export function TransactionsPage() {
     setModalOpen(true);
   }
 
-  function handleDelete(transaction: Transaction) {
-    if (window.confirm(t("transactions.confirmDelete", { description: transaction.description }))) {
+  async function handleDelete(transaction: Transaction) {
+    if (await confirmAction({ message: t("transactions.confirmDelete", { description: transaction.description }), tone: "danger" })) {
       deleteTransaction.mutate(transaction.id);
     }
   }

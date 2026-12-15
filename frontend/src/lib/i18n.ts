@@ -1053,6 +1053,8 @@ const ru = {
   "range.90d.full": "90 дней",
   "range.1y.full": "1 год",
   "range.5y.full": "5 лет",
+  "common.confirm": "Подтвердить",
+  "common.confirmTitle": "Подтвердите действие",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2100,6 +2102,8 @@ const en: Record<keyof typeof ru, string> = {
   "range.90d.full": "90 days",
   "range.1y.full": "1 year",
   "range.5y.full": "5 years",
+  "common.confirm": "Confirm",
+  "common.confirmTitle": "Please confirm",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

@@ -15,6 +15,7 @@ import { formatCurrency } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { EnvelopeItem } from "@/types";
 import { envelopeErrorKey } from "./envelopeFormLogic";
+import { confirmAction } from "@/lib/confirm";
 
 interface EnvelopeTemplateModalProps {
   open: boolean;
@@ -84,7 +85,7 @@ export function EnvelopeTemplateModal({ open, onClose, year, month, items, isClo
 
   async function removeTemplate() {
     const selected = templates.find((template) => template.id === Number(templateId));
-    if (!selected || !window.confirm(t("envelope.template.confirmDelete", { name: selected.name }))) return;
+    if (!selected || !await confirmAction({ message: t("envelope.template.confirmDelete", { name: selected.name }), tone: "danger" })) return;
     await run(async () => {
       await deleteTemplate.mutateAsync(selected.id);
       setTemplateId("");

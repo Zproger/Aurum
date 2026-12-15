@@ -5,6 +5,7 @@ import { createTelegramLinkCode, fetchTelegramStatus, unlinkTelegram, type Teleg
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { useTranslation } from "@/lib/i18n";
+import { confirmAction } from "@/lib/confirm";
 
 export function TelegramCard() {
   const { t } = useTranslation();
@@ -59,7 +60,7 @@ export function TelegramCard() {
           type="button"
           variant="danger"
           disabled={unlink.isPending}
-          onClick={() => { if (window.confirm(t("telegram.unlinkConfirm"))) unlink.mutate(); }}
+          onClick={async () => { if (await confirmAction({ message: t("telegram.unlinkConfirm"), tone: "danger" })) unlink.mutate(); }}
         >
           <Unlink size={16} />{t("telegram.unlink")}
         </Button>}
