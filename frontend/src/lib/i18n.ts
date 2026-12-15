@@ -1043,6 +1043,16 @@ const ru = {
   "entry.disabledHowTo": "Чтобы включить вход по аккаунтам, задайте AURUM_APP_AUTH_REQUIRED=true и перезапустите Aurum: при первом входе будет предложено создать владельца. Либо закройте весь экземпляр паролем Basic Auth через AURUM_BASIC_AUTH_USER и AURUM_BASIC_AUTH_PASSWORD.",
   "entry.disabledLink": "Вход не включён",
   "common.actionFor": "{{action}}: {{name}}",
+  "range.7d": "7 дн",
+  "range.30d": "30 дн",
+  "range.90d": "90 дн",
+  "range.1y": "1 год",
+  "range.5y": "5 лет",
+  "range.7d.full": "7 дней",
+  "range.30d.full": "30 дней",
+  "range.90d.full": "90 дней",
+  "range.1y.full": "1 год",
+  "range.5y.full": "5 лет",
 };
 
 const en: Record<keyof typeof ru, string> = {
@@ -2080,6 +2090,16 @@ const en: Record<keyof typeof ru, string> = {
   "entry.disabledHowTo": "To enable account sign-in, set AURUM_APP_AUTH_REQUIRED=true and restart Aurum: the first visit will offer to create the owner. Or protect the whole instance with Basic Auth via AURUM_BASIC_AUTH_USER and AURUM_BASIC_AUTH_PASSWORD.",
   "entry.disabledLink": "Sign-in not enabled",
   "common.actionFor": "{{action}}: {{name}}",
+  "range.7d": "7D",
+  "range.30d": "30D",
+  "range.90d": "90D",
+  "range.1y": "1Y",
+  "range.5y": "5Y",
+  "range.7d.full": "7 days",
+  "range.30d.full": "30 days",
+  "range.90d.full": "90 days",
+  "range.1y.full": "1 year",
+  "range.5y.full": "5 years",
 };
 
 const translations: Record<Language, Record<keyof typeof ru, string>> = { ru, en };

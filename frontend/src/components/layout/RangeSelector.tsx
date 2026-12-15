@@ -1,5 +1,6 @@
 import { PillSelector } from "@/components/layout/PillSelector";
 import { useTranslation } from "@/lib/i18n";
+import { rollingRangeOption } from "@/lib/rangeLabels";
 import type { NetWorthRange } from "@/types";
 
 interface RangeSelectorProps {
@@ -9,11 +10,11 @@ interface RangeSelectorProps {
 
 export function RangeSelector({ value, onChange }: RangeSelectorProps) {
   const { t } = useTranslation();
-  const ranges: Array<{ value: NetWorthRange; label: string }> = [
-    { value: "30d", label: "30D" },
-    { value: "90d", label: "90D" },
-    { value: "1y", label: "1Y" },
-    { value: "5y", label: "5Y" },
+  const ranges: Array<{ value: NetWorthRange; label: string; ariaLabel?: string }> = [
+    rollingRangeOption("30d", t),
+    rollingRangeOption("90d", t),
+    rollingRangeOption("1y", t),
+    rollingRangeOption("5y", t),
     { value: "all", label: t("common.allShort") },
   ];
 

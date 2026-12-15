@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { formatCurrency, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoRange } from "@/types";
+import { rollingRangeLabel } from "@/lib/rangeLabels";
 
 interface CryptoStatsRowProps {
   holdings: CryptoHolding[];
@@ -86,9 +87,7 @@ function StatTile({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-// Same labels CryptoRangeSelector shows on its own pills — "all" is the
-// only one actually translated there too.
-const RANGE_LABELS: Record<Exclude<CryptoRange, "all">, string> = { "7d": "7D", "30d": "30D", "90d": "90D" };
+// Same labels CryptoRangeSelector shows on its own pills (lib/rangeLabels.ts).
 
 function PerformerTile({
   label,
@@ -153,7 +152,7 @@ export function CryptoStatsRow({
 
   const totals = computeTotals(holdings, range, performance90d);
   const profitColor = totals.totalProfitLoss >= 0 ? "var(--success)" : "var(--danger)";
-  const rangeLabel = range === "all" ? t("common.allShort") : RANGE_LABELS[range];
+  const rangeLabel = range === "all" ? t("common.allShort") : rollingRangeLabel(range, t);
   const performerLoading = range === "90d" && isPerformance90dLoading;
 
   return (
