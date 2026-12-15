@@ -433,3 +433,28 @@ async def test_rollover_policy_can_drop_positive_or_negative_balance(
     february = (await client.get("/envelopes/2026/2")).json()
     rows = [row for row in february["items"] if row["category_id"] == groceries]
     assert rows == []
+
+
+async def test_opening_balances_are_not_income_to_assign(
+    client: AsyncClient, account_id: int, categories: dict[str, dict]
+):
+    """Money already on an account when tracking began is not this month's
+    income — the dashboard agrees (see test_opening_balance.py)."""
+    salary = categories["Salary"]["id"]
+    opening = await client.post(
+        "/transactions",
+        json=txn_payload(account_id, type="income", amount="5000.00", purpose="opening_balance", date="2026-08-01"),
+    )
+    assert opening.status_code == 201, opening.text
+    # One before the tracking start too: it must not raise the "income before
+    # tracking" warning either.
+    await client.post(
+        "/transactions",
+        json=txn_payload(account_id, type="income", amount="700.00", purpose="opening_balance", date="2026-07-01"),
+    )
+    await _income(client, account_id, salary, "100.00", "2026-08-02")
+
+    opened = (await client.post("/envelopes/2026/8/open")).json()
+    assert money(opened["income"]) == Decimal("100.00")
+    assert money(opened["available_to_assign"]) == Decimal("100.00")
+    assert not [w for w in opened["warnings"] if w["code"] == "income_before_tracking_start"]

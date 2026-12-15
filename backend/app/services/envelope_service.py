@@ -28,6 +28,7 @@ from app.schemas.envelope import (
     EnvelopeWarning,
     MonthRef,
 )
+from app.services.purpose_filters import counts_as_income_or_expense
 from app.services.currency import split_amount_kzt, transaction_amount_kzt
 from app.services.reporting_currency import reporting_converter, reporting_currency_for
 
@@ -161,7 +162,10 @@ async def _calculation_data(session: AsyncSession, target: MonthKey, context: Re
         )
         .join(Account, Account.id == Transaction.account_id)
         .outerjoin(Category, Category.id == Transaction.category_id)
-        .where(Transaction.date <= target_end)
+        # Opening balances and investment trades are neither income nor
+        # spending (see services/purpose_filters.py) — same rule as the
+        # dashboard, so "Income this month" agrees with it.
+        .where(Transaction.date <= target_end, counts_as_income_or_expense())
     )
     plain_stmt = await _scoped(session, plain_stmt, Transaction, context)
     plain_stmt = await _scoped(session, plain_stmt, Account, context)
