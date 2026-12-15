@@ -3,7 +3,7 @@ import { SquareDivide } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { CategoryBreakdownModal } from "@/components/categories/CategoryBreakdownModal";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatReportingAmount } from "@/lib/format";
+import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
@@ -106,7 +106,7 @@ export function CategoryRankingCard({
                           />
                         </span>
                         <span className="w-9 shrink-0 text-right text-xs text-text-muted tabular-nums">
-                          {item.percent.toFixed(0)}%
+                          {formatPercent(item.percent)}
                         </span>
                       </span>
                       <span className="shrink-0 text-sm font-medium tabular-nums text-text-primary">

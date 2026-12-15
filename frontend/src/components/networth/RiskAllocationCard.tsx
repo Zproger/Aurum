@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { formatReportingAmount } from "@/lib/format";
+import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { RiskLevelSummary } from "@/types";
 
@@ -32,7 +32,7 @@ export function RiskAllocationCard({ riskLevels, currency, isLoading }: RiskAllo
                 <p className="mt-1.5 text-xl font-semibold tabular-nums text-text-primary">
                   {formatReportingAmount(tier.total_value, currency)}
                 </p>
-                <p className="mt-1 text-xs text-text-muted">{tier.percent.toFixed(1)}% {t("netWorth.riskAllocationOfCapital")}</p>
+                <p className="mt-1 text-xs text-text-muted">{formatPercent(tier.percent, { fractionDigits: 1 })} {t("netWorth.riskAllocationOfCapital")}</p>
 
                 {tier.items.length > 0 && (
                   <ul className="mt-3 space-y-1.5 border-t border-gridline pt-3">
@@ -48,7 +48,7 @@ export function RiskAllocationCard({ riskLevels, currency, isLoading }: RiskAllo
                           />
                         </span>
                         <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-text-muted">
-                          {item.percent.toFixed(1)}%
+                          {formatPercent(item.percent, { fractionDigits: 1 })}
                         </span>
                       </li>
                     ))}

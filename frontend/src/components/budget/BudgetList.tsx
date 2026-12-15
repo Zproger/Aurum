@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatCurrency, formatReportingAmount } from "@/lib/format";
+import { formatCurrency, formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { BudgetStatus } from "@/types";
@@ -74,7 +74,7 @@ export function BudgetList({ items, currency, onEdit, onDelete }: BudgetListProp
                 />
               </span>
               <span className="w-10 shrink-0 text-right text-xs tabular-nums text-text-muted">
-                {known ? `${(item.percent ?? 0).toFixed(0)}%` : "—"}
+                {known ? `${formatPercent((item.percent ?? 0))}` : "—"}
               </span>
             </div>
             <p className="mt-1 pl-12 text-xs" style={{ color: item.is_over_budget ? "var(--danger)" : "var(--text-muted)" }}>

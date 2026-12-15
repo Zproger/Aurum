@@ -7,7 +7,7 @@ import { CryptoNetworkAllocationBody } from "@/components/crypto/CryptoNetworkAl
 import { CryptoRangeSelector } from "@/components/crypto/CryptoRangeSelector";
 import { CryptoRiskAllocationBody } from "@/components/crypto/CryptoRiskAllocationBody";
 import { PillSelector } from "@/components/layout/PillSelector";
-import { formatCurrency, formatSignedCurrency, maskAmount } from "@/lib/format";
+import { formatCurrency, formatSignedCurrency, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHistoryResponse, CryptoHolding, CryptoRange } from "@/types";
 
@@ -70,7 +70,7 @@ export function CryptoOverviewCard({
             <p className="mt-1 flex items-center gap-1 text-sm font-medium" style={{ color: trendColor }}>
               {isPositive ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
               {maskAmount(formatSignedCurrency(history.change_amount), hidden)}
-              {history.change_percent !== null && ` (${isPositive ? "+" : ""}${history.change_percent.toFixed(1)}%)`}
+              {history.change_percent !== null && ` (${formatPercent(history.change_percent, { fractionDigits: 1, signed: true })})`}
               <span className="font-normal text-text-muted">{t("netWorth.periodSuffix")}</span>
             </p>
           )}

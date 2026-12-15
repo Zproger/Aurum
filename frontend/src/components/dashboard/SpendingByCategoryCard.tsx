@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { CategoryBreakdownModal } from "@/components/categories/CategoryBreakdownModal";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatReportingAmount } from "@/lib/format";
+import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { CategoryBreakdownItem } from "@/types";
@@ -32,7 +32,7 @@ function DonutTooltip({
     <div className="rounded-lg border border-border bg-surface-1 px-3 py-2 text-sm shadow-md">
       <p className="font-medium text-text-primary">{translateCategoryName(item.name)}</p>
       <p className="text-text-secondary">
-        {formatReportingAmount(item.amount, currency)} · {item.percent.toFixed(1)}%
+        {formatReportingAmount(item.amount, currency)} · {formatPercent(item.percent, { fractionDigits: 1 })}
       </p>
     </div>
   );

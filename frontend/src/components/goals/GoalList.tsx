@@ -1,5 +1,5 @@
 import { Flag, PiggyBank, Pencil, Trash2 } from "lucide-react";
-import { formatCurrency, getIntlLocale } from "@/lib/format";
+import { formatCurrency, getIntlLocale, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { Goal } from "@/types";
 
@@ -76,7 +76,7 @@ export function GoalList({ items, onContribute, onEdit, onDelete }: GoalListProp
                 />
               </span>
               <span className="w-10 shrink-0 text-right text-xs tabular-nums text-text-muted">
-                {goal.percent.toFixed(0)}%
+                {formatPercent(goal.percent)}
               </span>
             </div>
             <p className="mt-1 pl-12 text-xs" style={{ color: goal.is_reached ? "var(--success)" : "var(--text-muted)" }}>

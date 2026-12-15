@@ -5,6 +5,7 @@ import {
   formatCryptoAmount,
   formatCurrency,
   formatExactCurrency,
+  formatPercent,
   formatSignedCurrency,
   formatTransactionDate,
   getIntlLocale,
@@ -182,5 +183,27 @@ describe("formatSignedCurrency", () => {
     expect(formatSignedCurrency(-5, "USD")).toBe("-$5");
     expect(formatSignedCurrency(0, "USD")).toBe("$0");
     expect(formatSignedCurrency(0.2, "USD")).toBe("$0");
+  });
+});
+
+describe("formatPercent", () => {
+  it("uses the locale's separator and spacing", () => {
+    setLanguage("en");
+    expect(formatPercent(12.5, { fractionDigits: 1 })).toBe("12.5%");
+    setLanguage("ru");
+    expect(formatPercent(12.5, { fractionDigits: 1 })).toMatch(/^12,5\s%$/);
+    setLanguage("en");
+  });
+
+  it("signs changes but never zero", () => {
+    setLanguage("en");
+    expect(formatPercent(3.456, { fractionDigits: 2, signed: true })).toBe("+3.46%");
+    expect(formatPercent(-3, { signed: true })).toBe("-3%");
+    expect(formatPercent(0, { signed: true })).toBe("0%");
+  });
+
+  it("accepts numeric strings", () => {
+    setLanguage("en");
+    expect(formatPercent("40")).toBe("40%");
   });
 });

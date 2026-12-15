@@ -1,6 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatCurrency, formatTransactionDate } from "@/lib/format";
+import { formatCurrency, formatTransactionDate, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { Asset, CapitalRole } from "@/types";
 
@@ -96,7 +96,7 @@ export function AssetsTable({ items, onEdit, onDelete }: AssetsTableProps) {
                   {cashFlow > 0 ? "+" : ""}
                   {formatCurrency(cashFlow)}
                   {t("common.perMonth")}
-                  {annualRoiPercent !== null && ` · ${t("netWorth.assetsTable.annualRoi", { percent: annualRoiPercent.toFixed(1) })}`}
+                  {annualRoiPercent !== null && ` · ${t("netWorth.assetsTable.annualRoi", { percent: formatPercent(annualRoiPercent, { fractionDigits: 1 }) })}`}
                 </span>
               )}
             </span>

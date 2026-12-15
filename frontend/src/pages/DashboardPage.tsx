@@ -12,7 +12,7 @@ import { AlertBanner } from "@/components/insights/AlertBanner";
 import { Page, PageHeader } from "@/components/ui/Page";
 import { useDashboardSummary } from "@/hooks/useDashboard";
 import { useTransactionYears } from "@/hooks/useTransactions";
-import { formatReportingAmount, formatSignedReportingAmount } from "@/lib/format";
+import { formatReportingAmount, formatSignedReportingAmount, formatPercent } from "@/lib/format";
 import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { useTranslation } from "@/lib/i18n";
 import { queryDisplayState } from "@/lib/queryDisplayState";
@@ -23,10 +23,6 @@ function savingsRate(realIncome: number, net: number): number | null {
   return realIncome > 0 ? (net / realIncome) * 100 : null;
 }
 
-function formatPercent(value: number): string {
-  const sign = value > 0 ? "+" : "";
-  return `${sign}${value.toFixed(0)}%`;
-}
 
 export function DashboardPage() {
   const { t, language, currency } = useTranslation();
@@ -107,7 +103,7 @@ export function DashboardPage() {
         />
         <StatCard
           label={t("dashboard.statSavingsRateLabel")}
-          value={pending ? (unavailable ? "—" : "…") : rate === null ? "—" : formatPercent(rate)}
+          value={pending ? (unavailable ? "—" : "…") : rate === null ? "—" : formatPercent(rate, { signed: true })}
           caption={t("dashboard.statSavingsRateCaption")}
           tone={amountTone(rate, { fractionDigits: 3 })}
         />

@@ -1,5 +1,5 @@
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { formatCryptoAmount, maskAmount } from "@/lib/format";
+import { formatCryptoAmount, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding } from "@/types";
 
@@ -69,7 +69,7 @@ function DonutTooltip({
     <div className="rounded-lg border border-border bg-surface-1 px-3 py-2 text-sm shadow-md">
       <p className="font-medium text-text-primary">{slice.key === "__other__" ? otherLabel : slice.label}</p>
       <p className="text-text-muted">
-        {maskAmount(formatCryptoAmount(slice.amount), hidden)} · {slice.percent.toFixed(1)}%
+        {maskAmount(formatCryptoAmount(slice.amount), hidden)} · {formatPercent(slice.percent, { fractionDigits: 1 })}
       </p>
     </div>
   );
@@ -136,7 +136,7 @@ export function CryptoNetworkAllocationBody({ holdings, isLoading, hidden }: Cry
                 </span>
               </td>
               <td className="py-1.5 pr-3 text-right font-medium tabular-nums text-text-primary">
-                {slice.percent.toFixed(1)}%
+                {formatPercent(slice.percent, { fractionDigits: 1 })}
               </td>
               <td className="py-1.5 text-right tabular-nums text-text-muted">{maskAmount(formatCryptoAmount(slice.amount), hidden)}</td>
             </tr>

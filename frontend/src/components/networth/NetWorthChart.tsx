@@ -2,7 +2,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { RangeSelector } from "@/components/layout/RangeSelector";
-import { formatReportingAmount, formatSignedReportingAmount, getIntlLocale } from "@/lib/format";
+import { formatReportingAmount, formatSignedReportingAmount, getIntlLocale, formatPercent } from "@/lib/format";
 import { ReportingCurrencyNote } from "@/components/ui/ReportingCurrencyNote";
 import { getCurrency } from "@/lib/i18n";
 import { useTranslation } from "@/lib/i18n";
@@ -89,7 +89,7 @@ export function NetWorthChart({ summary, isLoading, unavailable = false, range, 
             >
               {isPositive ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
               {formatSignedReportingAmount(summary.change_amount, currency)}
-              {summary.change_percent !== null && ` (${isPositive ? "+" : ""}${summary.change_percent.toFixed(1)}%)`}
+              {summary.change_percent !== null && ` (${formatPercent(summary.change_percent, { fractionDigits: 1, signed: true })})`}
               <span className="font-normal text-text-muted">{t("netWorth.periodSuffix")}</span>
             </p>
           )}

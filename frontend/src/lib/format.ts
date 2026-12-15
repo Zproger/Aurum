@@ -111,6 +111,31 @@ export function formatSignedCurrency(amount: number | string, currency: string =
   return createCurrencyFormatter(currency, { maximumFractionDigits: 0, signDisplay: "exceptZero" }).format(value);
 }
 
+const percentCache = new Map<string, Intl.NumberFormat>();
+
+/** A percentage given in percent units (12.5 → "12,5 %" / "12.5%"), with the
+ * locale's own decimal separator and spacing instead of `toFixed() + "%"`.
+ * `signed` adds "+" to positive values (changes, P/L), never to zero. */
+export function formatPercent(
+  percent: number | string,
+  { fractionDigits = 0, signed = false }: { fractionDigits?: number; signed?: boolean } = {}
+): string {
+  const value = typeof percent === "string" ? Number(percent) : percent;
+  const locale = getIntlLocale();
+  const key = `${locale}|${fractionDigits}|${signed}`;
+  let formatter = percentCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      style: "percent",
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+      signDisplay: signed ? "exceptZero" : "auto",
+    });
+    percentCache.set(key, formatter);
+  }
+  return formatter.format(value / 100);
+}
+
 /** "Hide balance" masking — wraps an already-formatted amount (currency,
  * quantity, whatever reveals a dollar figure) rather than reformatting it,
  * so call sites don't need a separate hidden-vs-shown branch for every

@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input, Label } from "@/components/ui/Input";
 import { useTranslation } from "@/lib/i18n";
+import { formatPercent } from "@/lib/format";
 
 interface RoiCalculatorCardProps {
   investment: string;
@@ -72,7 +73,7 @@ export function RoiCalculatorCard({
               className="mt-1 text-2xl font-semibold tabular-nums"
               style={{ color: annualRoiPercent >= 0 ? "var(--success)" : "var(--danger)" }}
             >
-              {annualRoiPercent.toFixed(1)}%
+              {formatPercent(annualRoiPercent, { fractionDigits: 1 })}
             </p>
             <p className="mt-1 text-xs text-text-muted">
               {paybackYears !== null

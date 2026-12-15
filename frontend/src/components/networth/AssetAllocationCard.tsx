@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { getCategoryIcon } from "@/lib/icons";
-import { formatReportingAmount } from "@/lib/format";
+import { formatReportingAmount, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { NetWorthBreakdownItem } from "@/types";
 
@@ -53,7 +53,7 @@ export function AssetAllocationCard({ breakdown, currency, isLoading }: AssetAll
               {breakdown.map((item) => (
                 <li key={item.key} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
-                  {t(breakdownLabelKey(item.key))} {item.percent.toFixed(0)}%
+                  {t(breakdownLabelKey(item.key))} {formatPercent(item.percent)}
                 </li>
               ))}
             </ul>
@@ -80,11 +80,11 @@ export function AssetAllocationCard({ breakdown, currency, isLoading }: AssetAll
                         />
                       </span>
                       <span className="w-9 shrink-0 text-right text-xs text-text-muted tabular-nums">
-                        {item.percent.toFixed(0)}%
+                        {formatPercent(item.percent)}
                       </span>
                     </span>
                     <span className="w-14 shrink-0 text-right text-xs text-text-muted tabular-nums sm:hidden">
-                      {item.percent.toFixed(0)}%
+                      {formatPercent(item.percent)}
                     </span>
                     <span className="shrink-0 text-sm font-medium tabular-nums text-text-primary">
                       {formatReportingAmount(item.amount, currency)}

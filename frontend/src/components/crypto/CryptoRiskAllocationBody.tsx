@@ -1,4 +1,4 @@
-import { formatCurrency, maskAmount } from "@/lib/format";
+import { formatCurrency, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import type { CryptoHolding, RiskLevel } from "@/types";
 
@@ -92,7 +92,7 @@ export function CryptoRiskAllocationBody({ holdings, isLoading, hidden }: Crypto
             {maskAmount(formatCurrency(tier.value), hidden)}
           </p>
           <p className="mt-1 text-xs text-text-muted">
-            {tier.percent.toFixed(1)}% {t("crypto.riskAllocationOfPortfolio")}
+            {formatPercent(tier.percent, { fractionDigits: 1 })} {t("crypto.riskAllocationOfPortfolio")}
           </p>
 
           {tier.items.length > 0 && (
@@ -107,7 +107,7 @@ export function CryptoRiskAllocationBody({ holdings, isLoading, hidden }: Crypto
                     />
                   </span>
                   <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-text-muted">
-                    {item.percent.toFixed(1)}%
+                    {formatPercent(item.percent, { fractionDigits: 1 })}
                   </span>
                 </li>
               ))}

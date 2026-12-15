@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/Card";
-import { formatCurrency, maskAmount } from "@/lib/format";
+import { formatCurrency, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoRange } from "@/types";
 
@@ -129,8 +129,7 @@ function PerformerTile({
         <p className="truncate text-lg font-semibold text-text-primary">{holding.symbol}</p>
       </div>
       <p className="mt-0.5 text-sm font-medium tabular-nums" style={{ color }}>
-        {percent >= 0 ? "+" : ""}
-        {percent.toFixed(2)}%
+        {formatPercent(percent, { fractionDigits: 2, signed: true })}
       </p>
       <p className="mt-0.5 text-xs text-text-muted">{t("crypto.stats.changeLabel", { range: rangeLabel })}</p>
     </StatTile>
@@ -165,8 +164,7 @@ export function CryptoStatsRow({
         </p>
         {totals.totalProfitLossPercent !== null && (
           <p className="mt-0.5 text-sm font-medium tabular-nums" style={{ color: profitColor }}>
-            {totals.totalProfitLossPercent >= 0 ? "+" : ""}
-            {totals.totalProfitLossPercent.toFixed(2)}%
+            {formatPercent(totals.totalProfitLossPercent, { fractionDigits: 2, signed: true })}
           </p>
         )}
       </StatTile>

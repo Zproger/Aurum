@@ -1,7 +1,7 @@
 import { Bitcoin, Plus, Trash2 } from "lucide-react";
 import { NetworkPicker } from "@/components/crypto/NetworkPicker";
 import { RiskLevelPicker } from "@/components/crypto/RiskLevelPicker";
-import { formatCryptoAmount, maskAmount } from "@/lib/format";
+import { formatCryptoAmount, maskAmount, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 import type { CryptoHolding, CryptoPortfolio, RiskLevel } from "@/types";
 import { IconButton } from "@/components/ui/IconButton";
@@ -27,8 +27,7 @@ function PercentCell({ value }: { value: string | null }) {
   const color = num > 0 ? "var(--success)" : num < 0 ? "var(--danger)" : "var(--text-muted)";
   return (
     <span className="tabular-nums" style={{ color }}>
-      {num > 0 ? "+" : ""}
-      {num.toFixed(2)}%
+      {formatPercent(num, { fractionDigits: 2, signed: true })}
     </span>
   );
 }
@@ -154,8 +153,7 @@ export function CryptoHoldingsTable({
                         {maskAmount(`${sign}${formatCryptoAmount(holding.profit_loss)}`, hidden)}
                       </span>
                       <span className="mt-0.5 block text-xs tabular-nums" style={{ color: profitColor }}>
-                        {sign}
-                        {holding.profit_loss_percent.toFixed(2)}%
+                        {formatPercent(holding.profit_loss_percent, { fractionDigits: 2, signed: true })}
                       </span>
                     </>
                   ) : (

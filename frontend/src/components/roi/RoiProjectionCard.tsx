@@ -1,6 +1,6 @@
 import { Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatPercent } from "@/lib/format";
 import { useTranslation } from "@/lib/i18n";
 
 interface RoiProjectionCardProps {
@@ -74,7 +74,7 @@ export function RoiProjectionCard({ investmentAmount, annualIncome, annualRoiPer
         <CardTitle>{t("roi.calculator.projectionTitle")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
-        <p className="text-xs text-text-muted">{t("roi.calculator.projectionHint", { percent: annualRoiPercent.toFixed(1) })}</p>
+        <p className="text-xs text-text-muted">{t("roi.calculator.projectionHint", { percent: formatPercent(annualRoiPercent, { fractionDigits: 1 }) })}</p>
 
         <div className="h-56 w-full sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
