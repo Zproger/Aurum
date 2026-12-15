@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
@@ -6,6 +6,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { visibleNavItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
+import { useModalFocus } from "@/hooks/useModalFocus";
 
 interface NavListProps {
   collapsed: boolean;
@@ -79,38 +80,9 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
   const { t } = useTranslation();
   const mobileDialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = mobileDialogRef.current;
-    dialog?.querySelector<HTMLElement>("button, a[href]")?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onCloseMobile();
-        return;
-      }
-      if (event.key !== "Tab" || !dialog) return;
-      const focusable = [...dialog.querySelectorAll<HTMLElement>("button:not([disabled]), a[href]")];
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
-    };
-  }, [mobileOpen, onCloseMobile]);
+  // Drawer focus: first link focused on open, Tab trapped, Escape closes,
+  // page scroll locked and focus returned to the menu button on close.
+  useModalFocus(mobileOpen, mobileDialogRef, { onEscape: onCloseMobile, initialFocus: "first" });
 
   return (
     <>
