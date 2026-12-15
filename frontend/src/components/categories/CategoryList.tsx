@@ -35,7 +35,7 @@ function CategoryRow({ category, indented, onEdit, onDelete }: RowProps) {
       <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-sm font-medium text-text-primary">
         <span className="truncate">{translateCategoryName(category.name)}</span>
         {category.is_default && (
-          <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-[10px] leading-none text-text-muted">
+          <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-caption leading-none text-text-muted">
             {t("category.defaultBadge")}
           </span>
         )}

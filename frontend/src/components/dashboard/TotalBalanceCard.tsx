@@ -49,8 +49,8 @@ export function TotalBalanceCard({ balance, state }: TotalBalanceCardProps) {
         </ul>
       )}
 
-      {convertedAny && <p className="mt-2 text-[11px] text-text-muted">{t("dashboard.balanceConvertedNote")}</p>}
-      {balance?.incomplete && <p className="mt-2 text-[11px] text-warning">{t("dashboard.balanceIncomplete")}</p>}
+      {convertedAny && <p className="mt-2 text-caption text-text-muted">{t("dashboard.balanceConvertedNote")}</p>}
+      {balance?.incomplete && <p className="mt-2 text-caption text-warning">{t("dashboard.balanceIncomplete")}</p>}
     </Card>
   );
 }

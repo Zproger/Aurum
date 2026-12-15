@@ -36,7 +36,7 @@ function NavList({ collapsed, onNavigate }: NavListProps) {
               {!collapsed && (
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
                   <span className="truncate">{label}</span>
-                  <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-[10px] leading-none">
+                  <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-caption leading-none">
                     {t("nav.comingSoon")}
                   </span>
                 </span>

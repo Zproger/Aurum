@@ -18,7 +18,7 @@ export function ReportingCurrencyNote({ currency, incomplete = false, className 
   const converted = currency.toUpperCase() !== "KZT";
   if (!converted && !incomplete) return null;
   return (
-    <div className={cn("space-y-1 text-[11px] leading-4", className)}>
+    <div className={cn("space-y-1 text-caption leading-4", className)}>
       {converted && !incomplete && <p className="text-text-muted">{t("reporting.convertedNote", { currency })}</p>}
       {incomplete && (
         <p className="text-warning" role="status">

@@ -45,7 +45,7 @@ export function AccountList({ items, onEdit, onToggleArchived, onDelete, onAdd }
               <span className="flex items-center gap-1.5 truncate text-sm font-medium text-text-primary">
                 {account.name}
                 {account.is_archived && (
-                  <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-[10px] leading-none text-text-muted">
+                  <span className="shrink-0 rounded bg-surface-2 px-1 py-0.5 text-caption leading-none text-text-muted">
                     {t("account.archivedBadge")}
                   </span>
                 )}

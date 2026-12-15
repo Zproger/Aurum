@@ -154,6 +154,9 @@
   --text-page-title--line-height: var(--line-height-page-title);
   --text-body: var(--font-size-body);
   --text-body--line-height: var(--line-height-body);
+  /* Smallest text in the app (badges, secondary amounts): never under 12px. */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
 
   --spacing-page-inline: var(--space-page-inline);
   --spacing-page-block: var(--space-page-block);

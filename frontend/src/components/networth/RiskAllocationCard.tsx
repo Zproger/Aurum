@@ -47,7 +47,7 @@ export function RiskAllocationCard({ riskLevels, currency, isLoading }: RiskAllo
                             style={{ width: `${item.percent}%`, backgroundColor: tier.color }}
                           />
                         </span>
-                        <span className="w-8 shrink-0 text-right text-[11px] tabular-nums text-text-muted">
+                        <span className="w-8 shrink-0 text-right text-caption tabular-nums text-text-muted">
                           {formatPercent(item.percent, { fractionDigits: 1 })}
                         </span>
                       </li>

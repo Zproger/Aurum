@@ -92,10 +92,10 @@ export function TransactionsTable({ items, onEdit, onDelete, onJumpToMonth }: Tr
                     : ""}
                 </span>
                 {tx.currency.toUpperCase() !== tx.account.currency.toUpperCase() && (
-                  <span className="text-[11px] text-text-muted">{t("transactions.originalAmount", { amount: tx.transaction_amount, currency: tx.currency })}</span>
+                  <span className="text-caption text-text-muted">{t("transactions.originalAmount", { amount: tx.transaction_amount, currency: tx.currency })}</span>
                 )}
                 {tx.base_amount_kzt && tx.account.currency.toUpperCase() !== "KZT" && (
-                  <span className="text-[11px] text-text-muted">≈ {formatExactCurrency(tx.base_amount_kzt, "KZT")}</span>
+                  <span className="text-caption text-text-muted">≈ {formatExactCurrency(tx.base_amount_kzt, "KZT")}</span>
                 )}
               </span>
 
