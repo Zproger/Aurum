@@ -6,6 +6,7 @@ import type { LocalStatementDocument } from "@/hooks/useLocalStatementDocument";
 import { translateCategoryName } from "@/lib/categoryLabels";
 import type { TranslationKey } from "@/lib/i18n";
 import type { Category, StatementPreview, StatementRow, TransactionType } from "@/types";
+import { Tabs } from "@/components/ui/Tabs";
 
 // A card purchase the bank still holds: already spent, imported by default,
 // but the user decides per row (see backend/app/importers/kaspi.py).
@@ -324,34 +325,17 @@ export function StatementReview({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 lg:hidden" role="tablist" aria-label={t("statementImport.reviewViews")}>
-        <Button
-          id="statement-transactions-tab"
-          className="min-h-11"
-          variant={mobileTab === "transactions" ? "primary" : "secondary"}
-          role="tab"
-          aria-controls="statement-transactions-panel"
-          aria-selected={mobileTab === "transactions"}
-          tabIndex={mobileTab === "transactions" ? 0 : -1}
-          data-review-tab="transactions"
-          onClick={() => setMobileTab("transactions")}
-        >
-          {t("statementImport.transactionsTab")}
-        </Button>
-        <Button
-          id="statement-document-tab"
-          className="min-h-11"
-          variant={mobileTab === "document" ? "primary" : "secondary"}
-          role="tab"
-          aria-controls="statement-document-panel"
-          aria-selected={mobileTab === "document"}
-          tabIndex={mobileTab === "document" ? 0 : -1}
-          data-review-tab="document"
-          onClick={() => setMobileTab("document")}
-        >
-          {t("statementImport.documentTab")}
-        </Button>
-      </div>
+      <Tabs
+        className="lg:hidden"
+        appearance="solid"
+        label={t("statementImport.reviewViews")}
+        value={mobileTab}
+        onChange={setMobileTab}
+        items={[
+          { value: "transactions", label: t("statementImport.transactionsTab"), id: "statement-transactions-tab", controls: "statement-transactions-panel" },
+          { value: "document", label: t("statementImport.documentTab"), id: "statement-document-tab", controls: "statement-document-panel" },
+        ]}
+      />
 
       <div
         className={`grid w-full min-w-0 max-w-full gap-4 ${documentVisible ? "lg:grid-cols-[minmax(0,3fr)_minmax(320px,2fr)]" : "lg:grid-cols-1"}`}

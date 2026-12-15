@@ -21,6 +21,7 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { getIntlLocale } from "@/lib/format";
 import { useTranslation, type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Tabs } from "@/components/ui/Tabs";
 
 type Tab = "users" | "workspaces";
 
@@ -53,19 +54,16 @@ export function AdminPage() {
 
   return <Page>
     <PageHeader title={t("admin.title")} description={t("admin.description")} />
-    <div role="tablist" aria-label={t("admin.title")} className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface-1 p-1 sm:inline-grid sm:w-auto">
-      {(["users", "workspaces"] as const).map((value) => <button
-        key={value}
-        type="button"
-        role="tab"
-        aria-selected={tab === value}
-        onClick={() => setTab(value)}
-        className={cn(
-          "min-h-11 rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
-          tab === value ? "bg-surface-2 text-text-primary" : "text-text-muted hover:text-text-primary"
-        )}
-      >{t(value === "users" ? "admin.tab.users" : "admin.tab.workspaces")}</button>)}
-    </div>
+    <Tabs
+      className="sm:inline-grid sm:w-auto"
+      label={t("admin.title")}
+      value={tab}
+      onChange={setTab}
+      items={[
+        { value: "users", label: t("admin.tab.users") },
+        { value: "workspaces", label: t("admin.tab.workspaces") },
+      ]}
+    />
     {tab === "users" ? <UsersSection /> : <WorkspacesSection />}
   </Page>;
 }

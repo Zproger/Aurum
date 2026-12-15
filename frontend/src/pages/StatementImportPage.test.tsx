@@ -191,8 +191,8 @@ describe("StatementImportPage document review", () => {
       expect(container.querySelector(`[id="${label.htmlFor}"]`)).not.toBeNull();
     }
 
-    const transactionsTab = container.querySelector<HTMLButtonElement>('[data-review-tab="transactions"]');
-    const documentTab = container.querySelector<HTMLButtonElement>('[data-review-tab="document"]');
+    const transactionsTab = container.querySelector<HTMLButtonElement>('#statement-transactions-tab');
+    const documentTab = container.querySelector<HTMLButtonElement>('#statement-document-tab');
     expect(transactionsTab?.getAttribute("aria-selected")).toBe("true");
     expect(documentTab?.className).toContain("min-h-11");
     expect(transactionsTab?.getAttribute("aria-controls")).toBe("statement-transactions-panel");
