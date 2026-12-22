@@ -191,6 +191,19 @@ export interface DashboardSummary {
   net: string;
   transferred_out: string;
   spending_by_category: CategoryBreakdownItem[];
+  income_by_category: CategoryBreakdownItem[];
+}
+
+export interface DailyIncomePoint {
+  day: number;
+  income: string;
+}
+
+export interface DailyIncomeResponse {
+  year: number;
+  month: number;
+  total_income: string;
+  points: DailyIncomePoint[];
 }
 
 export type AssetClass = "investments" | "crypto" | "real_estate" | "vehicles" | "precious_metals" | "other";

@@ -1,6 +1,7 @@
 import {
   Activity,
-  ArrowLeftRight,
+  ArrowDownLeft,
+  ArrowUpRight,
   Calculator,
   Coins,
   Flag,
@@ -28,9 +29,10 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { labelKey: "nav.dashboard", to: "/", icon: LayoutDashboard },
   { labelKey: "nav.netWorth", to: "/net-worth", icon: TrendingUp },
-  { labelKey: "nav.crypto", to: "/crypto", icon: Coins },
   { labelKey: "nav.roi", to: "/roi", icon: Calculator },
-  { labelKey: "nav.transactions", to: "/transactions", icon: ArrowLeftRight },
+  { labelKey: "nav.crypto", to: "/crypto", icon: Coins },
+  { labelKey: "nav.income", to: "/transactions/income", icon: ArrowDownLeft },
+  { labelKey: "nav.expense", to: "/transactions/expense", icon: ArrowUpRight },
   { labelKey: "nav.accounts", to: "/accounts", icon: Layers },
   { labelKey: "nav.categories", to: "/categories", icon: Tags },
   { labelKey: "nav.cashFlow", to: "/cash-flow", icon: Activity },

@@ -3,12 +3,18 @@ import calendar
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.enums import TransactionType
 from app.models.transaction import Transaction
-from app.schemas.dashboard import CategoryBreakdownChildItem, CategoryBreakdownItem, DashboardSummary
+from app.schemas.dashboard import (
+    CategoryBreakdownChildItem,
+    CategoryBreakdownItem,
+    DailyIncomePoint,
+    DailyIncomeResponse,
+    DashboardSummary,
+)
 from app.services.category_rollup import rollup_spending_by_top_level_category
 
 # Categorical slots are capped at 8 (dataviz skill: a 9th series folds into "Other",
@@ -41,38 +47,43 @@ async def get_dashboard_summary(session: AsyncSession, year: int, month: int) ->
     # transaction's category_id=NULL means its category lives on its split
     # lines instead — rollup_spending_by_top_level_category handles both
     # the same way a plain transaction's category already was.
-    rows = await rollup_spending_by_top_level_category(
+    expense_rows = await rollup_spending_by_top_level_category(
         session, transaction_type=TransactionType.EXPENSE, start_date=start, end_date=end
     )
+    income_rows = await rollup_spending_by_top_level_category(
+        session, transaction_type=TransactionType.INCOME, start_date=start, end_date=end
+    )
 
-    top_rows, rest_rows = rows[:MAX_CHART_SLICES], rows[MAX_CHART_SLICES:]
+    def _build_breakdown(rows, total: Decimal) -> list[CategoryBreakdownItem]:
+        top_rows, rest_rows = rows[:MAX_CHART_SLICES], rows[MAX_CHART_SLICES:]
 
-    def _percent(amount: Decimal) -> float:
-        return float(amount / spent * 100) if spent else 0.0
+        def _percent(amount: Decimal) -> float:
+            return float(amount / total * 100) if total else 0.0
 
-    spending_by_category = [
-        CategoryBreakdownItem(
-            category_id=row.category_id, name=row.name, color=row.color, icon=row.icon,
-            amount=row.amount, percent=_percent(row.amount),
-            children=[
-                CategoryBreakdownChildItem(
-                    category_id=child.category_id, name=child.name, color=child.color, icon=child.icon,
-                    amount=child.amount,
-                )
-                for child in row.children
-            ],
-        )
-        for row in top_rows
-    ]
-
-    if rest_rows:
-        other_amount = sum((row.amount for row in rest_rows), Decimal("0"))
-        spending_by_category.append(
+        items = [
             CategoryBreakdownItem(
-                category_id=None, name="Other", color=OTHER_SLICE_COLOR, icon="more-horizontal",
-                amount=other_amount, percent=_percent(other_amount),
+                category_id=row.category_id, name=row.name, color=row.color, icon=row.icon,
+                amount=row.amount, percent=_percent(row.amount),
+                children=[
+                    CategoryBreakdownChildItem(
+                        category_id=child.category_id, name=child.name, color=child.color, icon=child.icon,
+                        amount=child.amount,
+                    )
+                    for child in row.children
+                ],
             )
-        )
+            for row in top_rows
+        ]
+
+        if rest_rows:
+            other_amount = sum((row.amount for row in rest_rows), Decimal("0"))
+            items.append(
+                CategoryBreakdownItem(
+                    category_id=None, name="Other", color=OTHER_SLICE_COLOR, icon="more-horizontal",
+                    amount=other_amount, percent=_percent(other_amount),
+                )
+            )
+        return items
 
     return DashboardSummary(
         year=year,
@@ -81,5 +92,38 @@ async def get_dashboard_summary(session: AsyncSession, year: int, month: int) ->
         spent=spent,
         net=real_income - spent,
         transferred_out=transferred_out,
-        spending_by_category=spending_by_category,
+        spending_by_category=_build_breakdown(expense_rows, spent),
+        income_by_category=_build_breakdown(income_rows, real_income),
+    )
+
+
+async def get_daily_income(session: AsyncSession, year: int, month: int) -> DailyIncomeResponse:
+    """Income per calendar day for one month — the Income page's line chart.
+    Every day of the month is present (zero on days with no income) so the
+    line is continuous instead of jumping between the days that happen to
+    have activity."""
+    start, end = _month_bounds(year, month)
+    day_expr = extract("day", Transaction.date)
+    rows_stmt = (
+        select(day_expr.label("day"), func.sum(Transaction.amount).label("amount"))
+        .where(
+            Transaction.type == TransactionType.INCOME,
+            Transaction.date >= start,
+            Transaction.date <= end,
+        )
+        .group_by(day_expr)
+    )
+    rows = (await session.execute(rows_stmt)).all()
+    by_day = {int(day): amount for day, amount in rows}
+
+    last_day = calendar.monthrange(year, month)[1]
+    points = [
+        DailyIncomePoint(day=day, income=by_day.get(day, Decimal("0")))
+        for day in range(1, last_day + 1)
+    ]
+    return DailyIncomeResponse(
+        year=year,
+        month=month,
+        total_income=sum(by_day.values(), Decimal("0")),
+        points=points,
     )

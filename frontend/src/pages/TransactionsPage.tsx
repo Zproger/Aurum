@@ -8,6 +8,7 @@ import { MonthSelector } from "@/components/layout/MonthSelector";
 import { YearSelector } from "@/components/layout/YearSelector";
 import { TransactionsTable } from "@/components/transactions/TransactionsTable";
 import { TransactionFormModal } from "@/components/transactions/TransactionFormModal";
+import { IncomeDailyChartCard } from "@/components/transactions/IncomeDailyChartCard";
 import { useTransactions, useDeleteTransaction, useTransactionYears } from "@/hooks/useTransactions";
 import { useCategories } from "@/hooks/useCategories";
 import { useTags } from "@/hooks/useTags";
@@ -34,7 +35,13 @@ function parseYearParam(value: string | null, fallback: number): number {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-export function TransactionsPage() {
+interface TransactionsPageProps {
+  /** Pins the page to one side of the ledger (the separate Income / Expense
+   * sidebar sections): the type filter is fixed and Add pre-fills it. */
+  fixedType?: "income" | "expense";
+}
+
+export function TransactionsPage({ fixedType }: TransactionsPageProps = {}) {
   const { t, language } = useTranslation();
   const now = new Date();
   // Deep-linked from the Dashboard's "All transactions" link, which carries
@@ -43,8 +50,16 @@ export function TransactionsPage() {
   const [searchParams] = useSearchParams();
   const [year, setYear] = useState(() => parseYearParam(searchParams.get("year"), now.getFullYear()));
   const [month, setMonth] = useState(() => parseMonthParam(searchParams.get("month"), now.getMonth() + 1));
-  const [type, setType] = useState<TransactionType | "">("");
-  const [categoryId, setCategoryId] = useState<string>("");
+  const [type, setType] = useState<TransactionType | "">(() => {
+    const param = searchParams.get("type");
+    return param === "income" || param === "expense" || param === "transfer" ? param : "";
+  });
+  const [categoryId, setCategoryId] = useState<string>(() => {
+    const param = searchParams.get("category_id");
+    if (!param) return "";
+    const parsed = Number(param);
+    return Number.isInteger(parsed) && parsed > 0 ? param : "";
+  });
   const [tagId, setTagId] = useState<string>("");
   const [sort, setSort] = useState<TransactionSort>("date_desc");
   const [page, setPage] = useState(1);
@@ -74,7 +89,7 @@ export function TransactionsPage() {
     year: isSearching ? undefined : year,
     month: isSearching ? undefined : month,
     search: isSearching ? search : undefined,
-    type: type || undefined,
+    type: fixedType ?? (type || undefined),
     category_id: categoryId ? Number(categoryId) : undefined,
     tag_id: tagId ? Number(tagId) : undefined,
     sort,
@@ -87,14 +102,20 @@ export function TransactionsPage() {
   // Grouped by kind and hierarchical within each group (a subcategory right
   // under its own parent, indented) — a bare "Sweets" option next to
   // top-level categories reads as if it were one itself.
-  const expenseCategoryOptions = buildHierarchicalCategories(
-    (categories ?? []).filter((category) => category.kind === "expense"),
-    language
-  );
-  const incomeCategoryOptions = buildHierarchicalCategories(
-    (categories ?? []).filter((category) => category.kind === "income"),
-    language
-  );
+  const expenseCategoryOptions =
+    !fixedType || fixedType === "expense"
+      ? buildHierarchicalCategories(
+          (categories ?? []).filter((category) => category.kind === "expense"),
+          language
+        )
+      : [];
+  const incomeCategoryOptions =
+    !fixedType || fixedType === "income"
+      ? buildHierarchicalCategories(
+          (categories ?? []).filter((category) => category.kind === "income"),
+          language
+        )
+      : [];
 
   function openCreateModal() {
     setEditingTransaction(null);
@@ -162,6 +183,8 @@ export function TransactionsPage() {
         </div>
       </div>
 
+      {fixedType === "income" && <IncomeDailyChartCard year={year} month={month} />}
+
       <div className="relative">
         <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
         <Input
@@ -188,19 +211,21 @@ export function TransactionsPage() {
       {isSearching && <p className="text-xs text-text-muted">{t("transactions.searchAcrossAllTime")}</p>}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Select
-          value={type}
-          onChange={(event) => {
-            setType(event.target.value as TransactionType | "");
-            setPage(1);
-          }}
-          className="sm:w-48"
-        >
-          <option value="">{t("transactions.allTypes")}</option>
-          <option value="expense">{t("transactions.expense")}</option>
-          <option value="income">{t("transactions.income")}</option>
-          <option value="transfer">{t("transactions.transfer")}</option>
-        </Select>
+        {!fixedType && (
+          <Select
+            value={type}
+            onChange={(event) => {
+              setType(event.target.value as TransactionType | "");
+              setPage(1);
+            }}
+            className="sm:w-48"
+          >
+            <option value="">{t("transactions.allTypes")}</option>
+            <option value="expense">{t("transactions.expense")}</option>
+            <option value="income">{t("transactions.income")}</option>
+            <option value="transfer">{t("transactions.transfer")}</option>
+          </Select>
+        )}
         <Select
           value={categoryId}
           onChange={(event) => {
@@ -264,7 +289,15 @@ export function TransactionsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("nav.transactions")}</CardTitle>
+          <CardTitle>
+            {t(
+              fixedType === "income"
+                ? "nav.income"
+                : fixedType === "expense"
+                  ? "nav.expense"
+                  : "nav.transactions"
+            )}
+          </CardTitle>
           {data && <span className="text-xs text-text-muted">{t("common.totalCount", { count: data.total })}</span>}
         </CardHeader>
         <CardContent>
@@ -294,7 +327,12 @@ export function TransactionsPage() {
         </CardContent>
       </Card>
 
-      <TransactionFormModal open={modalOpen} onClose={() => setModalOpen(false)} transaction={editingTransaction} />
+      <TransactionFormModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        transaction={editingTransaction}
+        defaultType={fixedType}
+      />
     </div>
   );
 }

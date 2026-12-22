@@ -22,6 +22,7 @@ function useInvalidateAfterTransactionChange() {
     queryClient.invalidateQueries({ queryKey: ["transactions-duplicate-check"] });
     queryClient.invalidateQueries({ queryKey: ["transaction-years"] });
     queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+    queryClient.invalidateQueries({ queryKey: ["daily-income"] });
     queryClient.invalidateQueries({ queryKey: ["net-worth-summary"] });
     queryClient.invalidateQueries({ queryKey: ["category-spending-report"] });
     queryClient.invalidateQueries({ queryKey: ["category-ranking"] });
@@ -34,10 +35,11 @@ function useInvalidateAfterTransactionChange() {
   };
 }
 
-export function useTransactions(filters: TransactionFilters) {
+export function useTransactions(filters: TransactionFilters, enabled = true) {
   return useQuery({
     queryKey: ["transactions", filters],
     queryFn: () => fetchTransactions(filters),
+    enabled,
   });
 }
 

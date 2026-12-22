@@ -182,3 +182,73 @@ async def test_a_single_category_slice_has_no_children_breakdown(client: AsyncCl
     breakdown = {row["name"]: row for row in resp.json()["spending_by_category"]}
 
     assert breakdown["Groceries"]["children"] == []
+
+
+async def test_income_by_category_mirrors_spending_breakdown(client: AsyncClient, account_id, categories):
+    """The income donut uses the same rollup as spending: top-level income
+    categories, percentages against total income, and subcategory income
+    folded into its parent."""
+    salary = categories["Salary"]["id"]
+    freelance = categories["Freelance"]["id"]
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="3000.00", category_id=salary, date="2026-08-01")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="1000.00", category_id=freelance, date="2026-08-02")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="expense", amount="500.00", category_id=categories["Groceries"]["id"], date="2026-08-03")
+    )
+
+    resp = await client.get("/dashboard/summary", params={"year": 2026, "month": 8})
+    income = {row["name"]: row for row in resp.json()["income_by_category"]}
+    assert set(income) == {"Salary", "Freelance"}
+    assert money(income["Salary"]["amount"]) == Decimal("3000.00")
+    assert income["Salary"]["percent"] == 75.0
+    assert money(income["Freelance"]["amount"]) == Decimal("1000.00")
+    assert income["Freelance"]["percent"] == 25.0
+
+
+async def test_daily_income_groups_by_day_and_fills_every_day_of_month(
+    client: AsyncClient, account_id, categories
+):
+    salary = categories["Salary"]["id"]
+    groceries = categories["Groceries"]["id"]
+    # Two income rows on the same day add up; expenses and other months stay out.
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="1000.00", category_id=salary, date="2026-02-03")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="250.50", category_id=salary, date="2026-02-03")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="500.00", category_id=salary, date="2026-02-17")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="expense", amount="70.00", category_id=groceries, date="2026-02-03")
+    )
+    await client.post(
+        "/transactions", json=_txn(account_id, type="income", amount="9999.00", category_id=salary, date="2026-03-01")
+    )
+
+    resp = await client.get("/dashboard/income-daily", params={"year": 2026, "month": 2})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["year"] == 2026
+    assert body["month"] == 2
+    assert money(body["total_income"]) == Decimal("1750.50")
+    assert len(body["points"]) == 28
+    by_day = {point["day"]: money(point["income"]) for point in body["points"]}
+    assert by_day[1] == 0
+    assert by_day[3] == Decimal("1250.50")
+    assert by_day[17] == Decimal("500.00")
+    assert by_day[28] == 0
+
+
+async def test_daily_income_returns_zeroed_days_when_month_has_no_income(client: AsyncClient):
+    resp = await client.get("/dashboard/income-daily", params={"year": 2026, "month": 4})
+    assert resp.status_code == 200
+    body = resp.json()
+    assert money(body["total_income"]) == 0
+    assert len(body["points"]) == 30
+    assert all(money(point["income"]) == 0 for point in body["points"])

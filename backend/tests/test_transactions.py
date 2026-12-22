@@ -673,3 +673,18 @@ async def test_delete_transaction_cascades_its_splits(client: AsyncClient, accou
     # category filter would still find a (now-orphaned) match.
     resp = await client.get("/transactions", params={"category_id": sweets})
     assert resp.json()["total"] == 0
+
+
+async def test_category_filter_can_include_subcategories(client: AsyncClient, account_id, categories):
+    groceries = categories["Groceries"]["id"]
+    sweets = await _subcategory(client, groceries, "Sweets")
+    await client.post("/transactions", json=_txn(account_id, category_id=groceries, description="parent direct"))
+    await client.post("/transactions", json=_txn(account_id, category_id=sweets, description="child txn"))
+
+    exact = await client.get("/transactions", params={"category_id": groceries})
+    widened = await client.get(
+        "/transactions", params={"category_id": groceries, "include_subcategories": "true"}
+    )
+    assert exact.json()["total"] == 1
+    assert widened.json()["total"] == 2
+    assert {item["description"].lower() for item in widened.json()["items"]} == {"parent direct", "child txn"}

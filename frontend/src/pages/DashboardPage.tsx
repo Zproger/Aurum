@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MonthSelector } from "@/components/layout/MonthSelector";
 import { YearSelector } from "@/components/layout/YearSelector";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { SpendingByCategoryCard } from "@/components/dashboard/SpendingByCategoryCard";
+import { CategoryBreakdownCard } from "@/components/dashboard/CategoryBreakdownCard";
 import { RecentTransactionsCard } from "@/components/dashboard/RecentTransactionsCard";
 import { AlertBanner } from "@/components/insights/AlertBanner";
 import { useDashboardSummary } from "@/hooks/useDashboard";
@@ -75,9 +75,29 @@ export function DashboardPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <SpendingByCategoryCard items={data?.spending_by_category ?? []} />
-        <RecentTransactionsCard year={year} month={month} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <CategoryBreakdownCard
+            title={t("dashboard.spendingByCategoryTitle")}
+            emptyMessage={t("dashboard.noExpensesThisMonth")}
+            items={data?.spending_by_category ?? []}
+            year={year}
+            month={month}
+            kind="expense"
+          />
+          <CategoryBreakdownCard
+            title={t("dashboard.incomeByCategoryTitle")}
+            emptyMessage={t("dashboard.noIncomeThisMonth")}
+            items={data?.income_by_category ?? []}
+            year={year}
+            month={month}
+            kind="income"
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <RecentTransactionsCard year={year} month={month} kind="expense" />
+          <RecentTransactionsCard year={year} month={month} kind="income" />
+        </div>
       </div>
     </div>
   );

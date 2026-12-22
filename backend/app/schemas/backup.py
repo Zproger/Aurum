@@ -216,6 +216,18 @@ class AppSettingsBackup(BaseModel):
     idle_cash_threshold_days: int = 60
 
 
+class RoiDepositBackup(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    amount: Decimal | None
+    rate: Decimal | None
+    position: int
+    # Defaulted so a backup exported before account names were saved still
+    # imports cleanly under the same format version.
+    name: str | None = None
+
+
 class BackupPayload(BaseModel):
     """A full, portable snapshot of every table. `aurum_backup_version` is
     checked on import so an incompatible/future file is rejected cleanly
@@ -250,6 +262,9 @@ class BackupPayload(BaseModel):
     # Defaulted so a backup exported before recurring transactions existed
     # still imports cleanly under the same format version.
     recurring_transactions: list[RecurringTransactionBackup] = Field(default_factory=list)
+    # Defaulted so a backup exported before the Yield calculator saved its
+    # deposits still imports cleanly under the same format version.
+    roi_deposits: list[RoiDepositBackup] = Field(default_factory=list)
     # Defaulted so a backup exported before the currency setting existed
     # still imports cleanly under the same format version.
     app_settings: AppSettingsBackup = Field(default_factory=lambda: AppSettingsBackup(currency="USD"))

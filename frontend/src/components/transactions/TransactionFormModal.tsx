@@ -16,6 +16,8 @@ interface TransactionFormModalProps {
   open: boolean;
   onClose: () => void;
   transaction?: Transaction | null;
+  /** Pre-selected type when adding from the dedicated Income / Expense page. */
+  defaultType?: TransactionType;
 }
 
 function todayIso() {
@@ -64,7 +66,7 @@ function toCents(value: string): number {
   return Number.isFinite(parsed) ? Math.round(parsed * 100) : 0;
 }
 
-export function TransactionFormModal({ open, onClose, transaction }: TransactionFormModalProps) {
+export function TransactionFormModal({ open, onClose, transaction, defaultType }: TransactionFormModalProps) {
   const { t, language } = useTranslation();
   const { data: accounts } = useAccounts();
   const { data: categories } = useCategories();
@@ -117,13 +119,17 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
           : [emptySplitRow(), emptySplitRow()]
       );
     } else {
-      setForm({ ...EMPTY_FORM, account_id: accounts?.[0] ? String(accounts[0].id) : "" });
+      setForm({
+        ...EMPTY_FORM,
+        type: defaultType ?? EMPTY_FORM.type,
+        account_id: accounts?.[0] ? String(accounts[0].id) : "",
+      });
       setTags([]);
       setSplitMode(false);
       setSplitRows([emptySplitRow(), emptySplitRow()]);
     }
     setError(null);
-  }, [open, transaction, accounts]);
+  }, [open, transaction, accounts, defaultType]);
 
   const kindCategories = (categories ?? []).filter((category) =>
     form.type === "income" ? category.kind === "income" : category.kind === "expense"
@@ -264,25 +270,35 @@ export function TransactionFormModal({ open, onClose, transaction }: Transaction
     <Dialog
       open={open}
       onClose={onClose}
-      title={transaction ? t("transactions.form.editTitle") : t("transactions.form.newTitle")}
+      title={
+        transaction
+          ? t("transactions.form.editTitle")
+          : defaultType === "income"
+            ? t("transactions.form.newIncomeTitle")
+            : defaultType === "expense"
+              ? t("transactions.form.newExpenseTitle")
+              : t("transactions.form.newTitle")
+      }
     >
       <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <Label htmlFor="type">{t("transactions.form.typeLabel")}</Label>
-          <Select
-            id="type"
-            value={form.type}
-            onChange={(event) => {
-              const nextType = event.target.value as TransactionType;
-              setForm((prev) => ({ ...prev, type: nextType, category_id: "" }));
-              if (nextType === "transfer") setSplitMode(false);
-            }}
-          >
-            <option value="expense">{t("transactions.form.typeExpense")}</option>
-            <option value="income">{t("transactions.form.typeIncome")}</option>
-            <option value="transfer">{t("transactions.form.typeTransfer")}</option>
-          </Select>
-        </div>
+        {(!defaultType || transaction) && (
+          <div>
+            <Label htmlFor="type">{t("transactions.form.typeLabel")}</Label>
+            <Select
+              id="type"
+              value={form.type}
+              onChange={(event) => {
+                const nextType = event.target.value as TransactionType;
+                setForm((prev) => ({ ...prev, type: nextType, category_id: "" }));
+                if (nextType === "transfer") setSplitMode(false);
+              }}
+            >
+              <option value="expense">{t("transactions.form.typeExpense")}</option>
+              <option value="income">{t("transactions.form.typeIncome")}</option>
+              <option value="transfer">{t("transactions.form.typeTransfer")}</option>
+            </Select>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <div>

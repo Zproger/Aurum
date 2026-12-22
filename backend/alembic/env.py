@@ -20,6 +20,7 @@ from app.models import (  # noqa: F401 — registers metadata
     Goal,
     GoalContribution,
     RecurringTransaction,
+    RoiDeposit,
     Tag,
     Transaction,
     TransactionSplit,

@@ -25,6 +25,7 @@ from app.models.category import Category
 from app.models.crypto import CryptoHolding, CryptoPortfolio, CryptoTransaction
 from app.models.goal import Goal, GoalContribution
 from app.models.recurring import RecurringTransaction
+from app.models.roi import RoiDeposit
 from app.models.settings import AppSettings
 from app.models.tag import Tag
 from app.models.transaction import Transaction, TransactionSplit
@@ -42,6 +43,7 @@ from app.schemas.backup import (
     GoalBackup,
     GoalContributionBackup,
     RecurringTransactionBackup,
+    RoiDepositBackup,
     TagBackup,
     TransactionBackup,
     TransactionSplitBackup,
@@ -67,6 +69,7 @@ async def build_backup(session: AsyncSession) -> BackupPayload:
     goals = (await session.execute(select(Goal))).scalars().all()
     goal_contributions = (await session.execute(select(GoalContribution))).scalars().all()
     recurring_transactions = (await session.execute(select(RecurringTransaction))).scalars().all()
+    roi_deposits = (await session.execute(select(RoiDeposit))).scalars().all()
     app_settings = await session.get(AppSettings, 1)
 
     return BackupPayload(
@@ -92,6 +95,7 @@ async def build_backup(session: AsyncSession) -> BackupPayload:
         goals=[GoalBackup.model_validate(row) for row in goals],
         goal_contributions=[GoalContributionBackup.model_validate(row) for row in goal_contributions],
         recurring_transactions=[RecurringTransactionBackup.model_validate(row) for row in recurring_transactions],
+        roi_deposits=[RoiDepositBackup.model_validate(row) for row in roi_deposits],
         app_settings=AppSettingsBackup.model_validate(app_settings) if app_settings else AppSettingsBackup(currency="USD"),
     )
 
@@ -201,6 +205,7 @@ async def restore_backup(session: AsyncSession, payload: BackupPayload) -> None:
         await session.execute(delete(GoalContribution))
         await session.execute(delete(Goal))
         await session.execute(delete(RecurringTransaction))
+        await session.execute(delete(RoiDeposit))
         # Deleting transactions cascades transaction_tags and
         # transaction_splits rows (ON DELETE CASCADE) — deleted explicitly
         # here anyway to keep this block's ordering self-documenting.
@@ -267,6 +272,7 @@ async def restore_backup(session: AsyncSession, payload: BackupPayload) -> None:
         session.add_all(Goal(**row.model_dump()) for row in payload.goals)
         session.add_all(GoalContribution(**row.model_dump()) for row in payload.goal_contributions)
         session.add_all(RecurringTransaction(**row.model_dump()) for row in payload.recurring_transactions)
+        session.add_all(RoiDeposit(**row.model_dump()) for row in payload.roi_deposits)
         await session.flush()
 
         for row in payload.transactions:
@@ -291,6 +297,7 @@ async def restore_backup(session: AsyncSession, payload: BackupPayload) -> None:
         await _reset_sequence(session, "goals", payload.goals)
         await _reset_sequence(session, "goal_contributions", payload.goal_contributions)
         await _reset_sequence(session, "recurring_transactions", payload.recurring_transactions)
+        await _reset_sequence(session, "roi_deposits", payload.roi_deposits)
 
         # Singleton row — updated in place, not deleted/recreated (no
         # sequence to reset, id is always 1).

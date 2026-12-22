@@ -58,6 +58,8 @@ export default function App() {
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/cash-flow" element={<CashFlowPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/transactions/income" element={<TransactionsPage fixedType="income" />} />
+            <Route path="/transactions/expense" element={<TransactionsPage fixedType="expense" />} />
             <Route path="/transactions/import" element={<CsvImportPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/budget" element={<BudgetPage />} />

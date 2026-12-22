@@ -10,19 +10,24 @@ import { useCategories } from "@/hooks/useCategories";
 interface RecentTransactionsCardProps {
   year: number;
   month: number;
+  /** Scopes the list to one side of the ledger — the card sits beside the
+   * matching spending or income category card. */
+  kind: "expense" | "income";
 }
 
-export function RecentTransactionsCard({ year, month }: RecentTransactionsCardProps) {
+export function RecentTransactionsCard({ year, month, kind }: RecentTransactionsCardProps) {
   const { t } = useTranslation();
-  const { data, isLoading } = useTransactions({ year, month, page: 1, page_size: 6 });
+  const { data, isLoading } = useTransactions({ year, month, type: kind, page: 1, page_size: 6 });
   const { data: categories } = useCategories();
+  const title = kind === "income" ? t("dashboard.recentIncomeTitle") : t("dashboard.recentTransactionsTitle");
+  const emptyMessage = kind === "income" ? t("dashboard.noIncomeYet") : t("dashboard.noTransactionsYet");
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("dashboard.recentTransactionsTitle")}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <Link
-          to={`/transactions?year=${year}&month=${month}`}
+          to={`/transactions/${kind}?year=${year}&month=${month}`}
           className="text-xs font-medium text-series-1 hover:underline"
         >
           {t("dashboard.allTransactionsLink")}
@@ -32,7 +37,7 @@ export function RecentTransactionsCard({ year, month }: RecentTransactionsCardPr
         {isLoading ? (
           <p className="py-10 text-center text-sm text-text-muted">{t("common.loading")}</p>
         ) : !data?.items.length ? (
-          <p className="py-10 text-center text-sm text-text-muted">{t("dashboard.noTransactionsYet")}</p>
+          <p className="py-10 text-center text-sm text-text-muted">{emptyMessage}</p>
         ) : (
           <ul className="divide-y divide-gridline">
             {data.items.map((tx) => {
